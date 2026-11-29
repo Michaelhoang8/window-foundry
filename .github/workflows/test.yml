@@ -1,25 +1,52 @@
-name: Tests
+name: Source, state, and real broker recovery
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 5
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ['3.11', '3.13']
+        os: [ubuntu-24.04, windows-latest]
     env:
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: '3.13'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install -r requirements.txt
+      - run: python -B -m unittest discover -s tests -v
       - run: npm run check
+      - run: npm test
+      - run: python -B -m unittest discover -s tests -v
+        working-directory: legacy
+  actual-kafka:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements.txt
+      - run: python scripts/broker.py start
+      - run: python scripts/qualify.py --workspace .runtime/ci-drill --output .runtime/ci-evidence --broker-restart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-kafka-recovery
+          include-hidden-files: true
+          path: |
+            .runtime/ci-evidence/
+            .runtime/ci-drill/*.log
+          if-no-files-found: warn
+      - run: python scripts/broker.py stop
+        if: always()

@@ -1,103 +1,95 @@
 # Window Foundry
 
-A persistent event-time analytics workbench. Ingest out-of-order events into fixed windows, advance an explicit watermark, accept arrivals during the lateness allowance, and retain expired-event receipts without changing finalized aggregates.
+A broker-backed event-time workbench for **8,777 real ECCC hourly observations** from Calgary in 2024. Inspect readings, choose a window policy, replay authored delivery delays through a local Kafka broker, and follow the watermark, durable checkpoints, late outputs, and crash recovery.
 
-![Window Foundry workbench](docs/workbench.png)
+![Completed broker replay with source temperature trace and window ledger](docs/screenshots/replay.jpg)
 
-The main workspace centers on the watermark and window ledger. Ingest events opens a dialog for individual events, atomic batches, and retry receipts. Filters, aggregate inspection, and projection checks remain beside the ledger.
+The main view is a weekly temperature trace with an annual overview. A window ledger and partition offsets sit beside the actual processing controls. **Literata** and **Inconsolata** are bundled locally under the SIL Open Font License.
 
-## Run
+Data Source: Environment and Climate Change Canada. Weather observations are real; delivery delays, duplicates, malformed messages, and failures are controlled project fixtures. This is historical replay, not live weather delivery.
 
-Python 3.10+ and a modern browser are sufficient. No Python dependencies or external services are required. Node 22+ is used only for the JavaScript syntax check.
+## Run locally
 
-```sh
-python run.py --port 8000
-```
-
-Open http://127.0.0.1:8000. The default database is `data/windows.sqlite3`, which is ignored by Git. A fresh checkout starts empty. Choose **Create example stream** for six fictional readings, or create a named stream with your own fixed window width and allowed lateness.
-
-For a separate store:
+Requirements: Python 3.13, Docker with Linux containers, and a modern browser. Node 22 is used for frontend checks. No credentials, paid service, or cloud deployment is required.
 
 ```sh
-python run.py --port 8001 --db data/another-study.sqlite3
+python -m venv .runtime/venv
 ```
 
-## Try the late-arrival workflow
+Activate with `.runtime\venv\Scripts\Activate.ps1` on PowerShell, or `source .runtime/venv/bin/activate` on Linux/macOS, then:
 
-1. Create the example: 60-second windows and a 30-second lateness allowance.
-2. Advance the watermark to 60. The `[0,60)` windows enter grace.
-3. Ingest a new event at time 15 with value 8 and key `north`. It is accepted as late; north's first-window total changes from 12 to 20.
-4. Retry the last batch. The original receipt is returned and the total stays 20.
-5. Advance to 90. The first windows become final. A new event at time 15 is retained as expired and does not alter the aggregate.
-6. Import [the example batch](docs/example-batch.json), review it, then ingest. At watermark 90 it produces one accepted-late, one expired, and one on-time receipt.
-7. Inspect a window, filter by key/state, check the projection, and export receipts or the window CSV.
-
-[Example log](docs/example-log.json) records the verified workflow: 11 unique receipts, two watermark advances, and seven keyed windows. It contains no runtime database or private data. Full-log export is evidence for inspection/replay; the batch importer expects an event array and does not restore an exported log.
-
-## Precise time semantics
-
-Times are nonnegative integer seconds in a user-chosen timeline; the example starts at zero. There is no wall-clock automation. For width `W`, an event at `t` belongs to `[floor(t/W)*W, floor(t/W)*W+W)`. Every stream starts with watermark zero.
-
-- A window is **open** while `watermark < end`.
-- It is in **grace** when `end <= watermark < end + allowed_lateness`.
-- It is **final** when `watermark >= end + allowed_lateness`.
-- A new event for a final window is recorded as `expired` and contributes nothing.
-- Otherwise, an event with `event_time < current_watermark` is recorded as `late`; all other accepted events are `on-time`.
-
-The `late` label describes being behind the watermark, so a late event can still belong to an open window. Exact expiration uses `>=`; with zero allowance, grace has zero duration. The watermark never moves backward, and window settings never change within a stream. Create a new stream to test another policy.
-
-This is a small explicit model inspired by event-time processing concepts, not an Apache Beam runner. [Beam's programming guide](https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data) provides broader background on watermarks, lateness, and triggers.
-
-## Durable ingestion and recovery
-
-An atomic batch contains 1–200 events. Each event has `id`, `key`, `time`, and `value`. IDs are scoped to a stream. A retry with the same normalized payload returns the original sequence, disposition, and arrival watermark—even if that window has since become final. A reused ID with different contents rejects and rolls back the entire batch, including earlier new events in that batch.
-
-SQLite `BEGIN IMMEDIATE` serializes writes. The receipt, aggregate update, and stream revision commit together. Concurrent retries have one aggregate effect. This is idempotent ingestion within this database, not a claim of exactly-once delivery across distributed systems. Numeric values are normalized to binary64 before payload comparison and aggregation.
-
-Accepted windows keep count, sum, mean, minimum, maximum, and accepted-late count. The event ledger also retains expired receipts and the watermark observed at arrival. Watermark changes use an expected-current-watermark check to reject stale writers and have their own durable history. Repeating an unchanged watermark creates no new history entry.
-
-The projection audit recomputes accepted aggregates in receipt order and checks stored disposition/window boundaries. Rebuild replaces only derived window rows, in a transaction; it preserves receipts and watermark history. This is consistency checking, not tamper authentication. Binary64 sums have normal floating-point rounding behavior.
-
-To back up the store, stop the server and copy the database and any remaining SQLite sidecar files together, or use SQLite's backup API. No deletion, retention eviction, or log import is exposed. A new database file starts a clean study.
-
-## REST API
-
-All mutation bodies use JSON. The server binds to loopback, rejects foreign Host/Origin headers, and serves only explicit assets/API routes. It is an unauthenticated local development service, not a production deployment.
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/streams` | List stream configurations |
-| POST | `/api/streams` | Create `{name,width,lateness}` |
-| GET | `/api/streams/{name}` | Consistent snapshot of aggregates, counts, and latest 50 receipts |
-| POST | `/api/streams/{name}/events` | Atomic `{events:[...]}` ingestion |
-| POST | `/api/streams/{name}/watermark` | Advance `{watermark,expected_watermark}` |
-| GET | `/api/streams/{name}/export` | Full receipts and watermark history |
-| GET | `/api/streams/{name}/audit` | Compare projection with receipts |
-| POST | `/api/streams/{name}/rebuild` | Repair projection with `{}` |
-
-For example, an ingestion body is:
-
-```json
-{"events":[{"id":"reading-001","key":"north","time":75,"value":12.5}]}
+```sh
+python -m pip install -r requirements.txt
+python scripts/broker.py start
+python -m foundry.server --workspace .runtime/demo --port 8910
 ```
 
-Conflicting IDs/stale watermarks return 409; missing streams return 404; invalid inputs return 400. Body size is limited to 64 KB. The UI stages imported batches for review before posting them. Window CSV exports the displayed snapshot; full-log export reads a fresh consistent database transaction.
+Open **http://127.0.0.1:8910**. Create a study, publish the finite replay, then choose **Read 240** or **Read to end**. Inspect windows, late records, physical receipts, and quarantine. The source drawer exposes seven missing UTC hours and original metadata. Export the complete study as JSON.
 
-## Bounds
+Optional: before starting the server, `python scripts/seed_demo.py --workspace .runtime/demo-final` creates a completed late-arrival study and a separate 240-record checkpoint study using the actual broker. Start the server with that workspace afterward. The seed refuses to replace existing state.
 
-Up to 20 streams per database; 10,000 distinct receipts and 10,000 watermark advances per stream. Window width 1–3,600 seconds; allowed lateness 0–3,600 seconds; event times/watermarks 0–2^40. Values must be finite and within ±1e9. Stream names, event IDs, and keys use 1–64 ASCII letters/digits/dot/underscore/colon/hyphen, starting with a letter or digit. Boolean numbers, unknown fields, nonfinite values, and ambiguous IDs are rejected. Each window table page shows 50 rows; filters apply to all stored windows.
+Stop the server with Ctrl+C. `python scripts/broker.py stop` stops only the named project broker and retains its volume. It has a **768 MiB hard container memory limit, one CPU, and a loopback-only listener**. Its pinned Apache Kafka native image is experimental and intended for local development. See the [runbook](docs/RUNBOOK.md).
 
-There is no automatic watermark estimation, distributed partition coordination, streaming transport, session/sliding windows, or wall-clock scheduling. The model is intentionally fixed-window, single-store, and explicit.
+## Implemented workflow
 
-## Verification
+- Two real Kafka input partitions, explicit direct-assignment consumers, and a separate late-event topic.
+- Exact integer temperature aggregates with explicit null and flag semantics.
+- Minimum-of-partitions watermark; idle partitions hold progress, validated finite ends close them.
+- One SQLite transaction for receipt, source deduplication, aggregate, late-output outbox, and next offset.
+- At-least-once publication with duplicate detection, topic identity binding, and generation-fenced workers.
+- Actual worker process pause/kill/resume, retained checkpoints, and offset-zero replay.
+- Completion drains captured physical high offsets, including retry duplicates after logical end markers.
+- An independent verifier reconstructs the plan and every receipt directly from frozen ECCC pages.
+
+This is a bounded local processor, not Flink, multi-broker high availability, or an exactly-once Kafka delivery claim. [Architecture and limits](docs/ARCHITECTURE.md) describe the transaction boundary.
+
+## Evidence
+
+The [retained qualification](docs/validation/qualification/qualification.json) exercises real broker traffic and owned process failures. Its recovered run has **9,110 physical input receipts**, **8,777 unique source observations**, **409 accepted late observations**, and **111 expired observations**. The late topic has **620 physical records for 520 unique effects** after injected acknowledgement loss. Re-reading all input offsets changes no database effects. These counts describe that retained interleaving, not every execution.
+
+An ordered control processes all 8,777 observations on time. Independent reduction verifies partial transaction-recovery snapshots and both complete runs. [Validation details](docs/VALIDATION.md) distinguish actual execution from fixture tests.
+
+A separate [actual browser walkthrough](docs/validation/browser-session.json) created a stress study, published 8,996 records, read a partial checkpoint, killed its active worker, resumed, and downloaded the completed study. Its [unaltered native download, gzip compressed](docs/validation/browser-study.json.gz) and [independent oracle](docs/validation/browser-oracle.json) reconcile all 8,777 observations, 1,464 windows, exact checkpoints `[4446, 4550]`, and a separate readback of all 527 late-topic records. These browser counts differ from the deliberate ACK-loss qualification above because that drill creates additional physical retries.
+
+![Actual killed-worker state with retained local offsets and lagging Kafka group commits](docs/screenshots/recovery.jpg)
 
 ```sh
 python -m unittest discover -s tests -v
 npm run check
+npm test
+python scripts/verify.py docs/validation/qualification/recovered-stress.json.gz --side docs/validation/qualification/recovered-stress-late-topic.json.gz
 ```
 
-Fifteen Python tests cover half-open boundaries, grace/exact expiration, event-level lateness, restart persistence, duplicate batches, conflicting-ID rollback, twelve concurrent retries, monotonic/stale watermark checks, expired receipts, projection repair, injected SQL failure rollback, validation, isolation, and HTTP boundaries. A 500-event out-of-order experiment compares every aggregate and disposition with an independent reference. CI runs Python 3.11/3.13 on Linux and Windows plus the JavaScript syntax check.
+For a fresh broker failure drill, use new directories:
 
-Browser checks exercised the complete late/expired/retry workflow, conflicting atomic batch, staged JSON import, filters, window inspection, projection audit, both exports, and persistence after reload. An independent Python replay verified all 11 downloaded receipts, both watermark transitions, all seven CSV aggregates/states, and the absence of the rolled-back event.
+```sh
+python scripts/qualify.py --workspace .runtime/my-drill --output .runtime/my-evidence --broker-restart
+```
 
-`store.py` owns validation and transactions; `run.py` provides the HTTP boundary; `app.js` renders safe DOM text and coordinates mutations. The interface includes keyboard controls, restrained motion, and reduced-motion support.
+This deliberately stops and restarts **only** `window-foundry-kafka`; do not run it while another Window Foundry study is active. CI runs temporary tests on Windows and Linux and real-broker recovery on Linux.
+
+## Context
+
+The scope follows [Affirm Software Engineer I, Backend (Streaming Infra)](https://job-boards.greenhouse.io/affirm/jobs/8201471003): event processing, Kafka, Python, reliable infrastructure, and testing. The posting requires prior backend work or internship experience despite its Engineer I title. This is an independent portfolio project, with no employer or government affiliation.
+
+[Job source](docs/job-source.json) · [Interview guide](docs/INTERVIEW.md) · [Data provenance](docs/DATA.md)
+
+The original Python/SQLite application and tests remain under [legacy/](legacy/README.md). Run it separately from that directory with `python run.py --port 8000`; it uses fictional manually entered events and no Kafka. Historical legacy screenshots describe that implementation only.
+
+Project code is MIT licensed. ECCC data, fonts, and dependencies retain their own terms: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+<details>
+<summary>Actual workflow screenshots</summary>
+
+All ten captures show the running Kafka-backed application. The [screenshot manifest](docs/screenshots/manifest.json) retains exact bytes, dimensions, meanings, and UI source hashes. Historical legacy screenshots remain separately labeled in the legacy documentation.
+
+![Immutable replay settings](docs/screenshots/settings.jpg)
+![Paused after a partial input read](docs/screenshots/checkpoint.jpg)
+![Original ECCC source selection and seven absent UTC hours](docs/screenshots/source.jpg)
+![Exact integer window aggregate and closing boundary](docs/screenshots/window-detail.jpg)
+![Accepted late and expired observations](docs/screenshots/late-records.jpg)
+![Actual physical broker receipts](docs/screenshots/broker-receipts.jpg)
+![Three explicitly authored malformed messages in quarantine](docs/screenshots/quarantine.jpg)
+![Mobile source trace and controls](docs/screenshots/mobile.jpg)
+
+</details>

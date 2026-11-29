@@ -1,53 +1,101 @@
+import http.client
 import json
+import socket
 import tempfile
 import threading
 import unittest
-from http.client import HTTPConnection
-from pathlib import Path
-from run import make_server
+
+from foundry.runtime import Controller
+from foundry.server import Server
 
 
-class HTTPTests(unittest.TestCase):
-    def setUp(self):
-        self.temp=tempfile.TemporaryDirectory()
-        self.server=make_server(Path(self.temp.name)/'test.sqlite3')
-        self.thread=threading.Thread(target=self.server.serve_forever,daemon=True)
-        self.thread.start()
+class HttpTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.controller = Controller(cls.temp.name)
+        cls.server = Server(0, cls.controller)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.port = cls.server.server_port
 
-    def tearDown(self):
-        self.server.shutdown();self.server.server_close();self.thread.join();self.temp.cleanup()
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=5)
+        cls.controller.close()
+        cls.temp.cleanup()
 
-    def request(self,method,path,body=None,headers=None):
-        conn=HTTPConnection(*self.server.server_address,timeout=3)
+    def request(self, method, path, raw=None, headers=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=8)
         try:
-            payload=None if body is None else json.dumps(body)
-            conn.request(method,path,payload,headers or ({'Content-Type':'application/json'} if body is not None else {}))
-            response=conn.getresponse();raw=response.read()
-            return response.status,json.loads(raw) if raw else None
-        finally:conn.close()
+            connection.request(method, path, body=raw, headers=headers or {})
+            response = connection.getresponse()
+            body = response.read()
+            return response.status, body, dict(response.getheaders())
+        finally:
+            connection.close()
 
-    def test_create_ingest_finalize_export_and_conflict(self):
-        self.assertEqual(self.request('POST','/api/streams',{'name':'s','width':60,'lateness':30})[0],201)
-        event={'id':'one','key':'north','time':10,'value':5}
-        self.assertEqual(self.request('POST','/api/streams/s/events',{'events':[event]})[1]['created'],1)
-        self.assertEqual(self.request('POST','/api/streams/s/watermark',{'watermark':90,'expected_watermark':0})[0],200)
-        self.assertEqual(self.request('GET','/api/streams/s')[1]['windows'][0]['state'],'final')
-        self.assertTrue(self.request('POST','/api/streams/s/events',{'events':[event]})[1]['receipts'][0]['duplicate'])
-        self.assertEqual(self.request('POST','/api/streams/s/events',{'events':[{**event,'value':6}]})[0],409)
-        self.assertEqual(len(self.request('GET','/api/streams/s/export')[1]['events']),1)
-        self.assertTrue(self.request('GET','/api/streams/s/audit')[1]['matched_before'])
-        self.assertFalse(self.request('POST','/api/streams/s/rebuild',{})[1]['repaired'])
-        self.assertEqual(self.request('HEAD','/api/streams/s')[0],200)
+    def test_actual_source_and_static_boundaries(self):
+        code, raw, headers = self.request("GET", "/api/source")
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(raw)["quality"]["records"], 8777)
+        self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+        for path in ["/../foundry/store.py", "/%2e%2e/foundry/store.py", "/api/source?limit=999"]:
+            self.assertIn(self.request("GET", path)[0], [400, 404])
 
-    def test_boundaries_and_unknown_routes(self):
-        for path in ['/api/streams/missing','/.git/config','/data/windows.sqlite3','/../store.py']:
-            self.assertEqual(self.request('GET',path)[0],404)
-        self.assertEqual(self.request('GET','/api/streams',headers={'Host':'evil.invalid'})[0],400)
-        self.assertEqual(self.request('POST','/api/streams',{},headers={'Content-Type':'application/json','Origin':'https://evil.invalid'})[0],403)
-        self.assertEqual(self.request('POST','/api/streams',{},headers={'Content-Type':'text/plain'})[0],415)
-        self.assertEqual(self.request('POST','/api/streams',[])[0],400)
-        self.assertEqual(self.request('PUT','/api/streams',{})[0],405)
-        self.assertEqual(self.request('POST','/api/streams',{'padding':'x'*64000})[0],413)
+    def test_host_origin_and_json_rejections(self):
+        self.assertEqual(
+            self.request("GET", "/api/studies", headers={"Host": "evil.invalid"})[0], 403
+        )
+        self.assertEqual(
+            self.request("GET", "/api/studies", headers={"Origin": "http://evil.invalid"})[0], 403
+        )
+        for raw in [
+            b'{"request_key":"a","request_key":"b"}',
+            b"NaN",
+            b'{"settings":1}',
+            b'"\\ud800"',
+        ]:
+            self.assertEqual(
+                self.request("POST", "/api/studies", raw, {"Content-Type": "application/json"})[0],
+                400,
+            )
+
+    def test_create_idempotency_and_unpublished_consumption(self):
+        body = {
+            "request_key": "http-create",
+            "settings": {
+                "name": "HTTP fixture",
+                "scenario": "ordered",
+                "window_hours": 6,
+                "lateness_hours": 6,
+                "disorder_hours": 2,
+            },
+        }
+        raw = json.dumps(body).encode()
+        first = self.request("POST", "/api/studies", raw, {"Content-Type": "application/json"})
+        second = self.request("POST", "/api/studies", raw, {"Content-Type": "application/json"})
+        self.assertEqual(first[0], 201)
+        self.assertEqual(json.loads(first[1])["id"], json.loads(second[1])["id"])
+        identifier = json.loads(first[1])["id"]
+        code, raw, _ = self.request(
+            "POST",
+            f"/api/studies/{identifier}/worker",
+            b'{"mode":"consume","limit":0,"rewind":false}',
+            {"Content-Type": "application/json"},
+        )
+        self.assertEqual(code, 409)
+        self.assertIn("Publish every", json.loads(raw)["error"])
+        self.assertIsNone(self.controller.status())
+
+    def test_duplicate_content_length_is_rejected(self):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as connection:
+            request = f"POST /api/studies HTTP/1.0\r\nHost: 127.0.0.1:{self.port}\r\nContent-Type: application/json\r\nContent-Length: 2\r\nContent-Length: 2\r\n\r\n{{}}".encode()
+            connection.sendall(request)
+            self.assertIn(b"400", connection.recv(100).split(b"\r\n")[0])
 
 
-if __name__=='__main__':unittest.main()
+if __name__ == "__main__":
+    unittest.main()

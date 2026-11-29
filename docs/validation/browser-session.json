@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-11-29T23:30:27.067145+00:00",
+  "method": "Actual in-app-browser workflow performed through visible app controls; source observations are real ECCC data, delivery perturbations and worker kill are authored tests. No generated screenshots.",
+  "study_id": "7e51972bc2f24b2bad727c4abccbb274",
+  "config": {
+    "disorder_hours": 2,
+    "lateness_hours": 6,
+    "name": "Calgary / browser recovery",
+    "scenario": "stress",
+    "window_hours": 6
+  },
+  "steps": [
+    {
+      "action": "Create new stress study, six-hour windows, six-hour grace and two-hour disorder allowance"
+    },
+    {
+      "action": "Publish actual Kafka replay",
+      "acknowledged_input_records": 8996
+    },
+    {
+      "action": "Read 240 records",
+      "state": "paused"
+    },
+    {
+      "action": "Read to end, then kill actual owned worker through UI",
+      "pid": 27836,
+      "observed_sqlite_offsets": [
+        370,
+        370
+      ],
+      "observed_kafka_group_offsets": [
+        320,
+        320
+      ]
+    },
+    {
+      "action": "Resume from retained checkpoint",
+      "pid": 19828
+    },
+    {
+      "action": "Inspect completed windows, late decisions, receipts, quarantine, original source and seven missing hours"
+    },
+    {
+      "action": "Download complete study JSON through actual browser link"
+    }
+  ],
+  "final": {
+    "state": "completed",
+    "counts": {
+      "duplicate-event": 214,
+      "end": 2,
+      "expired": 114,
+      "late": 413,
+      "on-time": 8250,
+      "quarantine": 3
+    },
+    "next_offsets": [
+      4446,
+      4550
+    ],
+    "captured_highs": [
+      4446,
+      4550
+    ],
+    "late_output": {
+      "acknowledged": 527,
+      "planned": 527
+    }
+  },
+  "native_download": {
+    "original_bytes": 12854028,
+    "original_sha256": "b8d0faec9d25e2aa2f74da3de95ced04e23497275221a8b615a1207dc10a28a1",
+    "retained": "docs/validation/browser-study.json.gz",
+    "compressed_bytes": 1951047,
+    "compressed_sha256": "4e77520cc0cff55df8f5a831330feac45af8b969668f7de1776dbbb2b4b5ed1c",
+    "compression": "gzip mtime=0 of exact original bytes, verified by decompression; no JSON parsing/reserialization in retained download"
+  },
+  "independent_followup": {
+    "oracle": "docs/validation/browser-oracle.json",
+    "side_readback": "docs/validation/browser-late-topic.json.gz",
+    "scope": "After browser completion, read-only Kafka side-topic capture bound to exported cluster/topic IDs; independent original-page reducer checks all input decisions, aggregates, offsets and every physical late-topic record. No live database writes or worker actions."
+  },
+  "observed_browser": {
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "mobile_document_width": 375,
+    "horizontal_overflow": false,
+    "loaded_fonts": [
+      "Literata",
+      "Inconsolata"
+    ],
+    "console_errors_or_warnings": []
+  },
+  "limits": "Process kill is not power-loss testing; authored replay is not observed live weather latency. Current screenshot captures are distinct from preserved historical legacy images."
+}

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.gz binary
+*.ttf binary
+sources/eccc/** -text -whitespace
+web/fonts/*OFL.txt -text -whitespace

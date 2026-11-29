@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-11-29T23:15:35.308552+00:00",
+  "name": "/window-foundry-kafka",
+  "owned_label": "2026-11-29",
+  "image_id": "sha256:7a360bbdfe201159c0e8834363197cda39bee5ed18afcc76bda4f98c74606e1e",
+  "requested_image": "apache/kafka-native@sha256:7a360bbdfe201159c0e8834363197cda39bee5ed18afcc76bda4f98c74606e1e",
+  "repository_digests": [
+    "apache/kafka-native@sha256:7a360bbdfe201159c0e8834363197cda39bee5ed18afcc76bda4f98c74606e1e"
+  ],
+  "platform": "linux/amd64",
+  "limits": {
+    "memory_bytes": 805306368,
+    "memory_swap_bytes": 805306368,
+    "nano_cpus": 1000000000,
+    "pids": 128
+  },
+  "ports": {
+    "9092/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "19110"
+      }
+    ]
+  },
+  "running": true,
+  "oom_killed": false,
+  "primary_native_documentation": "https://raw.githubusercontent.com/apache/kafka/4.2.2/docker/native/README.md",
+  "scope": "Actual owned local Docker broker; one KRaft process, replication factor one. No cloud or production claim."
+}

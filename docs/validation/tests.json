@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-11-29T23:15:35.138861+00:00",
+  "host": {
+    "platform": "Windows",
+    "python": "3.13.17",
+    "sqlite": "3.50.4",
+    "confluent_kafka": "2.14.2",
+    "librdkafka": "2.14.2"
+  },
+  "checks": [
+    {
+      "command": ".runtime/venv/Scripts/python.exe -B -m unittest discover -s tests -v",
+      "passed": 36,
+      "duration_seconds": 9.081,
+      "scope": "26 source/state/HTTP/ownership cases plus 1 valid retained-evidence case and 9 oracle mutations; temporary DBs only"
+    },
+    {
+      "command": "python -B -m unittest discover -s tests -v",
+      "cwd": "legacy",
+      "passed": 15,
+      "duration_seconds": 3.737
+    },
+    {
+      "command": "npm test",
+      "passed": 3,
+      "scope": "Node VM frontend selection/time-contract cases, not a browser"
+    },
+    {
+      "command": "npm run check",
+      "exit_code": 0,
+      "scope": "Current and legacy JavaScript syntax"
+    }
+  ],
+  "processing_hashes": {
+    "foundry/contract.py": "73a5466aae65a6f5378982f4f729af609f618396b9294f5ea8c58ee833db98c2",
+    "foundry/source.py": "02ae88a7157815be196b234f1adfcbe34d185b09f8cf2ad6121c8a91c26439ce",
+    "foundry/store.py": "38524610bf0af4e84bfd62ccd5ff21563d59c36d46e287a5fa93589c3f0e5bbd",
+    "foundry/kafka.py": "15bbc90265272059c3deb63e28c3259b61910249d2dd15c812dcbcbfb9151b75",
+    "foundry/runtime.py": "088f3b82f7783a330690cf2b4a3bd6a2cbef21b33567ecd7cc0ac01226cf5314",
+    "foundry/worker.py": "a962696fc5917aa707b0c3a678fec78fc73c30a7c5f5a123ad99337f5013faf1",
+    "foundry/identity.py": "561374cb73155510e1390c385430c9e9b923d641c3074e1c3915cf554465201c"
+  },
+  "hosted_ci": "Configured separately; not executed by this local test record"
+}

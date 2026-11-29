@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Window Foundry · Calgary observations</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="/"
+        >Window <em>Foundry</em><span class="mark" aria-hidden="true"></span
+      ></a>
+      <div class="station">
+        CALGARY INT’L CS <span>3031094 · ECCC · 2024 UTC</span>
+      </div>
+      <button id="source-button" class="quiet" disabled>
+        Source &amp; gaps
+      </button>
+    </header>
+    <main>
+      <section class="study-bar" aria-label="Replay study">
+        <div class="study-name">
+          <label for="study-select">Saved replay</label
+          ><select id="study-select">
+            <option>No studies yet</option>
+          </select>
+        </div>
+        <div class="study-state">
+          <span id="state">Ready to create</span
+          ><span id="configuration">6-hour windows / 6-hour grace</span>
+        </div>
+        <button id="new-study">New replay</button>
+        <a id="export" class="button quiet" hidden>Export study</a>
+      </section>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <section class="climate-stage" aria-labelledby="chart-title">
+        <div class="chart-heading">
+          <div>
+            <p class="label">AIR TEMPERATURE · °C</p>
+            <h1 id="chart-title">January, 2024</h1>
+          </div>
+          <div class="date-controls">
+            <label for="week">Week of</label
+            ><input
+              id="week"
+              type="date"
+              min="2024-01-01"
+              max="2024-12-25"
+              value="2024-01-08"
+            /><button id="previous" class="quiet">Previous</button
+            ><button id="next" class="quiet">Next</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg
+            id="chart"
+            role="img"
+            tabindex="0"
+            aria-label="Hourly Calgary temperatures. Click or use arrow keys to inspect an observation."
+          ></svg>
+        </div>
+        <div class="chart-footer">
+          <div id="reading" class="reading">Loading retained observations…</div>
+          <div class="legend">
+            <span><i class="accepted"></i>Accepted</span
+            ><span><i class="late"></i>Late</span
+            ><span><i class="expired"></i>Expired</span
+            ><span><i class="unread"></i>Not processed</span>
+          </div>
+        </div>
+        <div class="overview-wrap">
+          <svg
+            id="overview"
+            role="img"
+            tabindex="0"
+            aria-label="2024 temperature overview, sampled every sixth available observation. Select a week to inspect."
+          ></svg>
+        </div>
+        <div class="source-line">
+          <span id="source-summary">Reading verified source snapshot</span
+          ><span>Data Source: Environment and Climate Change Canada</span>
+        </div>
+      </section>
+      <section class="operations" aria-label="Processing workspace">
+        <div class="ledger">
+          <nav class="tabs" aria-label="Study records">
+            <button data-view="windows" class="selected">Windows</button
+            ><button data-view="late">Late records</button
+            ><button data-view="receipts">Broker receipts</button
+            ><button data-view="history">Process history</button>
+          </nav>
+          <div class="ledger-title">
+            <div>
+              <h2 id="ledger-title">Window ledger</h2>
+              <p id="ledger-count">Create and publish a replay to begin.</p>
+            </div>
+            <button id="all-dates" class="quiet">All dates</button>
+          </div>
+          <div id="ledger-content"></div>
+          <div class="pager">
+            <button id="page-back" class="quiet">Previous page</button
+            ><span id="page-label"></span
+            ><button id="page-next" class="quiet">Next page</button>
+          </div>
+        </div>
+        <aside class="checkpoint" aria-labelledby="checkpoint-title">
+          <div class="checkpoint-heading">
+            <p class="label">DURABLE CHECKPOINT</p>
+            <h2 id="checkpoint-title">Watermark</h2>
+          </div>
+          <div id="watermark" class="watermark">
+            2024-01-01<br /><span>00:00 UTC</span>
+          </div>
+          <p id="watermark-note" class="secondary">
+            The least-advanced open partition holds the shared clock.
+          </p>
+          <div id="partitions"></div>
+          <div class="transport">
+            <span id="publish-progress">No records published</span
+            ><progress id="publication" max="1" value="0"></progress
+            ><span id="output-progress">Late topic: no records</span>
+          </div>
+          <div class="run-controls">
+            <button id="publish" class="primary">Publish to Kafka</button>
+            <div class="paired">
+              <button id="step">Read 240</button
+              ><button id="resume">Read to end</button>
+            </div>
+            <div class="paired">
+              <button id="pause" class="quiet">Pause worker</button
+              ><button id="kill" class="danger quiet">Kill worker</button>
+            </div>
+            <button id="rewind" class="quiet">Re-read committed offsets</button>
+          </div>
+          <p id="worker" class="secondary">No worker running</p>
+          <details>
+            <summary>Processing contract</summary>
+            <p>
+              Each receipt, window update, late-output entry and input offset
+              commit in one SQLite transaction. Kafka group commits follow that
+              transaction.
+            </p>
+            <p>
+              No idle timeout: an empty or stalled partition holds the
+              watermark. Validated end markers close this finite replay only.
+            </p>
+            <p>
+              Broker delivery is at least once. Durable inbox keys prevent
+              repeated database effects; a retried late-output publication can
+              duplicate a Kafka record.
+            </p>
+          </details>
+        </aside>
+      </section>
+    </main>
+    <footer>
+      Local Kafka replay · authored delivery perturbations · no live weather
+      feed
+      <a
+        href="https://eccc-msc.github.io/open-data/licence/readme_en/"
+        target="_blank"
+        rel="noreferrer"
+        >ECCC data licence</a
+      >
+    </footer>
+    <dialog id="new-dialog">
+      <form id="new-form">
+        <div class="dialog-heading">
+          <h2>New replay</h2>
+          <button type="button" data-close class="quiet">Close</button>
+        </div>
+        <label
+          >Study name<input
+            name="name"
+            value="Calgary / delayed arrivals"
+            maxlength="64"
+            required /></label
+        ><label
+          >Delivery scenario<select name="scenario">
+            <option value="delayed">
+              Delayed · 8-hour and 18-hour authored delays
+            </option>
+            <option value="stress">
+              Delayed + duplicate + malformed fixtures
+            </option>
+            <option value="ordered">Chronological · no authored delays</option>
+          </select></label
+        >
+        <div class="form-grid">
+          <label
+            >Window width<select name="window_hours">
+              <option>3</option>
+              <option selected>6</option>
+              <option>12</option>
+              <option>24</option></select
+            ><span>hours</span></label
+          ><label
+            >Allowed lateness<input
+              name="lateness_hours"
+              type="number"
+              min="0"
+              max="24"
+              value="6"
+              required
+            /><span>hours</span></label
+          ><label
+            >Watermark delay<input
+              name="disorder_hours"
+              type="number"
+              min="0"
+              max="12"
+              value="2"
+              required
+            /><span>hours / partition</span></label
+          >
+        </div>
+        <p class="secondary">
+          All 8,777 public observations retain their source values. Arrival
+          order, delays and fault records are authored. Settings remain fixed
+          after creation.
+        </p>
+        <button type="submit" class="primary">Create replay</button>
+        <p id="create-error" class="notice" role="alert"></p>
+      </form>
+    </dialog>
+    <dialog id="detail-dialog">
+      <div class="dialog-heading">
+        <h2 id="detail-title">Record detail</h2>
+        <button data-close class="quiet">Close</button>
+      </div>
+      <div id="detail-content"></div>
+    </dialog>
+  </body>
+</html>

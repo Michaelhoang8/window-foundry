@@ -1,121 +1,245 @@
-import concurrent.futures
-import json
-import random
-import sqlite3
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from store import Store, Conflict, Missing
+
+from foundry.contract import Conflict
+from foundry.runtime import WorkspaceLock
+from foundry.source import START
+from foundry.store import Store
 
 
-def item(id='e1', time=10, value=3, key='north'):
-    return {'id':id,'time':time,'value':value,'key':key}
+class FixtureCatalog:
+    """Small authored records exercise nulls/flags absent from the selected TEMP series."""
+
+    sha = "a" * 64
+
+    def __init__(self):
+        self.records = {}
+        for index in range(50):
+            identifier = f"fixture-{index:03d}"
+            self.records[identifier] = {
+                "id": identifier,
+                "station": "fixture",
+                "time": START + index * 3600,
+                "utc": "fixture",
+                "local": "fixture",
+                "temperature": None if index == 4 else index - 20,
+                "flag": "M" if index == 4 else None,
+                "feature_sha256": "f" * 64,
+            }
 
 
-class WindowTests(unittest.TestCase):
+CONFIG = {
+    "name": "Fixture boundary",
+    "scenario": "stress",
+    "window_hours": 6,
+    "lateness_hours": 6,
+    "disorder_hours": 2,
+}
+
+
+class StoreTests(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory()
-        self.path=Path(self.temp.name)/'events.sqlite3'
-        self.store=Store(self.path)
-        self.store.create({'name':'s','width':60,'lateness':30})
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / "state.sqlite"
+        self.catalog = FixtureCatalog()
+        self.store = Store(self.path, self.catalog)
+        self.study = self.store.create("fixture-one", CONFIG)["id"]
+        self.token = self.store.begin(self.study, "produce")
+        self.offsets = [0, 0]
 
     def tearDown(self):
         self.temp.cleanup()
 
-    def send(self,*events):
-        return self.store.ingest('s',{'events':list(events)})
+    def rows(self):
+        with self.store.connect() as db:
+            return [
+                dict(r)
+                for r in db.execute(
+                    "SELECT * FROM deliveries WHERE study=? ORDER BY seq", (self.study,)
+                )
+            ]
 
-    def advance(self,target,expected=0):
-        return self.store.advance('s',{'watermark':target,'expected_watermark':expected})
+    def apply(self, row, offset=None):
+        part = row["partition"]
+        actual = self.offsets[part] if offset is None else offset
+        result = self.store.apply(
+            self.study,
+            self.token,
+            part,
+            actual,
+            str(row["seq"]).encode(),
+            row["body"].encode(),
+        )
+        if offset is None:
+            self.offsets[part] += 1
+        return result
 
-    def test_half_open_boundaries_and_aggregation(self):
-        self.send(item('a',0,5),item('b',59,-2),item('c',60,7))
-        windows=self.store.snapshot('s')['windows']
-        self.assertEqual([(w['start'],w['count'],w['total'],w['minimum'],w['maximum'],w['average']) for w in windows],[(0,2,3,-2,5,1.5),(60,1,7,7,7,7)])
+    def test_concurrent_creation_has_one_immutable_plan(self):
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            values = list(
+                pool.map(lambda _: self.store.create("fixture-one", CONFIG)["id"], range(24))
+            )
+        self.assertEqual(set(values), {self.study})
+        with self.assertRaises(Conflict):
+            self.store.create("fixture-one", {**CONFIG, "lateness_hours": 0})
+        self.assertEqual(len(self.store.list()), 1)
 
-    def test_watermark_grace_and_exact_expiration_boundary(self):
-        self.send(item('a',10,5));self.advance(60)
-        self.assertEqual(self.store.snapshot('s')['windows'][0]['state'],'grace')
-        self.assertEqual(self.send(item('b',59,7))['receipts'][0]['disposition'],'late')
-        self.advance(89,60)
-        self.assertEqual(self.send(item('c',1,2))['receipts'][0]['disposition'],'late')
-        self.advance(90,89)
-        self.assertEqual(self.send(item('d',59,1000))['receipts'][0]['disposition'],'expired')
-        state=self.store.snapshot('s');self.assertEqual(state['windows'][0]['total'],14);self.assertEqual(state['windows'][0]['state'],'final')
-        self.assertEqual(state['counts'],{'on-time':1,'late':2,'expired':1})
+    def test_receipts_projection_and_offsets_commit_together(self):
+        first = self.rows()[0]
+        before = self.store.snapshot(self.study, True)
+        with self.store.connect() as db:
+            db.execute(
+                "CREATE TRIGGER fail_checkpoint BEFORE UPDATE ON partitions BEGIN SELECT RAISE(ABORT,'injected storage fault'); END"
+            )
+        with self.assertRaises(Exception):
+            self.apply(first)
+        after = self.store.snapshot(self.study, True)
+        for field in [
+            "receipts",
+            "windows",
+            "observations",
+            "partitions",
+            "side_outbox",
+        ]:
+            self.assertEqual(before[field], after[field])
 
-    def test_event_behind_watermark_can_be_in_open_window(self):
-        self.advance(20);self.assertEqual(self.send(item('a',10))['receipts'][0]['disposition'],'late')
-        self.assertEqual(self.store.snapshot('s')['windows'][0]['state'],'open')
+    def test_offset_retry_and_event_duplicate_do_not_increment(self):
+        first = self.rows()[0]
+        self.apply(first)
+        snapshot = self.store.snapshot(self.study, True)
+        result = self.apply(first, offset=0)
+        self.assertEqual(result["disposition"], "checkpointed-replay")
+        self.assertEqual(snapshot["windows"], self.store.snapshot(self.study)["windows"])
+        self.apply(first)
+        self.assertEqual(
+            self.store.snapshot(self.study)["counts"],
+            {"on-time": 1, "duplicate-delivery": 1},
+        )
 
-    def test_idempotent_receipt_survives_watermark_and_restart(self):
-        original=self.send(item());self.advance(200)
-        restarted=Store(self.path);receipt=restarted.ingest('s',{'events':[item()]})
-        self.assertEqual(receipt['created'],0);self.assertTrue(receipt['receipts'][0]['duplicate'])
-        self.assertEqual(receipt['receipts'][0]['disposition'],'on-time');self.assertEqual(receipt['receipts'][0]['sequence'],original['receipts'][0]['sequence'])
-        self.assertEqual(restarted.snapshot('s')['windows'][0]['count'],1)
+    def test_offset_gap_changed_bytes_and_generation_fail_closed(self):
+        first = self.rows()[0]
+        with self.assertRaises(Conflict):
+            self.apply(first, offset=3)
+        self.apply(first)
+        with self.assertRaises(Conflict):
+            self.store.apply(
+                self.study,
+                self.token,
+                first["partition"],
+                0,
+                str(first["seq"]).encode(),
+                b"changed",
+            )
+        self.store.pause(self.study)
+        with self.assertRaises(Conflict):
+            self.apply(self.rows()[1])
+        self.assertEqual(len(self.store.snapshot(self.study)["observations"]), 1)
 
-    def test_conflict_rolls_back_every_prior_item_in_batch(self):
-        self.send(item('existing',10,5))
-        with self.assertRaises(Conflict):self.send(item('new',20,8),item('existing',10,6))
-        state=self.store.snapshot('s');self.assertEqual(len(state['recent']),1);self.assertEqual(state['windows'][0]['total'],5)
-        self.assertEqual(state['stream']['revision'],1)
+    def test_idle_partition_holds_min_watermark_and_end_releases_it(self):
+        rows = self.rows()
+        for row in rows:
+            if row["partition"] == 0:
+                self.apply(row)
+        snapshot = self.store.snapshot(self.study)
+        self.assertEqual(snapshot["study"]["watermark"], START)
+        self.assertEqual([p["closed"] for p in snapshot["partitions"]], [1, 0])
+        for row in rows:
+            if row["partition"] == 1:
+                self.apply(row)
+        snapshot = self.store.snapshot(self.study)
+        self.assertTrue(all(p["closed"] for p in snapshot["partitions"]))
+        self.assertTrue(all(w["state"] == "final" for w in snapshot["windows"]))
+        self.assertEqual(snapshot["counts"]["quarantine"], 3)
 
-    def test_duplicate_within_batch_is_counted_once(self):
-        result=self.send(item(),item())
-        self.assertEqual((result['created'],result['duplicates']),(1,1));self.assertEqual(self.store.snapshot('s')['windows'][0]['count'],1)
+    def test_null_quality_is_counted_without_zero_temperature(self):
+        rows = self.rows()
+        target = next(r for r in rows if '"id":"fixture-004"' in r["body"])
+        self.apply(target)
+        window = self.store.snapshot(self.study)["windows"][0]
+        self.assertEqual(
+            (
+                window["count"],
+                window["valid"],
+                window["total"],
+                window["minimum"],
+                window["maximum"],
+                window["flagged"],
+            ),
+            (1, 0, 0, None, None, 1),
+        )
 
-    def test_concurrent_retries_have_one_effect(self):
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-            results=list(pool.map(lambda _:Store(self.path).ingest('s',{'events':[item()]}),range(12)))
-        self.assertEqual(sum(r['created'] for r in results),1);self.assertEqual(self.store.snapshot('s')['windows'][0]['count'],1)
+    def test_end_before_deliveries_is_quarantined_not_final(self):
+        end = next(r for r in self.rows() if r["label"] == "finite-replay-end")
+        result = self.apply(end)
+        self.assertEqual(result["disposition"], "quarantine")
+        self.assertFalse(any(p["closed"] for p in self.store.snapshot(self.study)["partitions"]))
 
-    def test_stale_or_backward_watermark_is_rejected(self):
-        self.advance(70)
-        with self.assertRaises(Conflict):self.advance(80)
-        with self.assertRaises(ValueError):self.advance(60,70)
-        self.advance(70,70)
-        self.assertEqual(len(self.store.export('s')['watermarks']),1)
+    def test_restart_retains_offsets_and_marks_live_token_interrupted(self):
+        self.apply(self.rows()[0])
+        fresh = Store(self.path, self.catalog)
+        fresh.recover()
+        value = fresh.snapshot(self.study)
+        self.assertEqual(value["study"]["state"], "interrupted")
+        self.assertEqual(sum(p["next_offset"] for p in value["partitions"]), 1)
+        with self.assertRaises(Conflict):
+            self.apply(self.rows()[1])
 
-    def test_expired_receipts_are_durable_deduplicated_and_do_not_create_windows(self):
-        self.advance(1000);self.send(item());self.assertTrue(self.send(item())['receipts'][0]['duplicate'])
-        self.assertEqual(self.store.snapshot('s')['windows'],[]);self.assertEqual(self.store.snapshot('s')['counts']['expired'],1)
+    def test_topic_identity_cannot_change(self):
+        self.store.bind(self.study, self.token, "cluster", "topic", "late")
+        self.store.bind(self.study, self.token, "cluster", "topic", "late")
+        with self.assertRaises(Conflict):
+            self.store.bind(self.study, self.token, "cluster", "replacement", "late")
 
-    def test_projection_audit_and_repair_preserve_receipts(self):
-        self.send(item('a',10,1),item('b',70,2));before=self.store.export('s')
-        with self.store.connection(True) as db:db.execute('UPDATE windows SET total=999 WHERE start=0')
-        self.assertFalse(self.store.audit('s')['matched_before']);self.assertTrue(self.store.audit('s',repair=True)['repaired'])
-        self.assertTrue(self.store.audit('s')['matched_before']);self.assertEqual(self.store.export('s'),before)
+    def test_exact_expiration_boundary_has_no_window_effect(self):
+        first = self.rows()[0]
+        with self.store.connect(True) as db:
+            db.execute("UPDATE studies SET watermark=? WHERE id=?", (START + 12 * 3600, self.study))
+        self.assertEqual(self.apply(first)["disposition"], "expired")
+        snapshot = self.store.snapshot(self.study, True)
+        self.assertEqual(snapshot["windows"], [])
+        self.assertEqual(len(snapshot["side_outbox"]), 1)
 
-    def test_sql_failure_rolls_back_receipt_and_projection(self):
-        with self.store.connection(True) as db:db.execute("CREATE TRIGGER fail_insert BEFORE INSERT ON windows BEGIN SELECT RAISE(ABORT,'test failure'); END")
-        with self.assertRaises(sqlite3.IntegrityError):self.send(item())
-        self.assertEqual(self.store.export('s')['events'],[]);self.assertEqual(self.store.snapshot('s')['stream']['revision'],0)
+    def test_completion_rejects_unconsumed_physical_tail(self):
+        rows = self.rows()
+        for row in rows:
+            self.store.acknowledge(
+                self.study, self.token, row["seq"], row["partition"], self.offsets[row["partition"]]
+            )
+            self.apply(row)
+        for index, row in enumerate(self.store.side_pending(self.study)):
+            self.store.side_ack(self.study, self.token, row["id"], index)
+        self.store.capture(
+            self.study, self.token, {0: (0, self.offsets[0] + 1), 1: (0, self.offsets[1])}
+        )
+        with self.assertRaises(Conflict):
+            self.store.finish(self.study, self.token, "completed")
+        end = next(r for r in rows if r["label"] == "finite-replay-end" and r["partition"] == 0)
+        before = self.store.snapshot(self.study, True)
+        self.assertEqual(self.apply(end)["disposition"], "duplicate-delivery")
+        after = self.store.snapshot(self.study, True)
+        self.assertEqual(before["windows"], after["windows"])
+        self.assertEqual(before["side_outbox"], after["side_outbox"])
+        self.store.finish(self.study, self.token, "completed")
 
-    def test_500_out_of_order_events_match_independent_reference(self):
-        rng=random.Random(9);expected={};counts={'on-time':0,'late':0,'expired':0};wm=0
-        for i in range(500):
-            if i%25==0:self.advance(wm+10,wm);wm+=10
-            t=rng.randrange(300);value=rng.randrange(-20,21);key=rng.choice(['north','south']);e=item(str(i),t,value,key);self.send(e)
-            start=(t//60)*60
-            decision='expired' if start+90<=wm else 'late' if t<wm else 'on-time';counts[decision]+=1
-            if decision!='expired':expected.setdefault((start,key),[]).append(value)
-        state=self.store.snapshot('s');self.assertEqual(state['counts'],counts)
-        for w in state['windows']:
-            values=expected[(w['start'],w['key'])]
-            self.assertEqual((w['count'],w['total'],w['minimum'],w['maximum']),(len(values),sum(values),min(values),max(values)))
-        self.assertEqual(len(state['windows']),len(expected));self.assertTrue(self.store.audit('s')['matched_before'])
+    def test_capture_rejects_lost_acknowledged_suffix(self):
+        first = self.rows()[0]
+        self.store.acknowledge(self.study, self.token, first["seq"], first["partition"], 5)
+        with self.assertRaises(Conflict):
+            self.store.capture(self.study, self.token, {0: (0, 5), 1: (0, 0)})
 
-    def test_validation_and_stream_isolation(self):
-        for bad in [item(time=True),item(value=float('nan')),item(value=10**1000),item(value=True),item(key='../x'),item(id=''),item(time=-1)]:
-            with self.assertRaises(ValueError):self.send(bad)
-        with self.assertRaises(ValueError):self.store.ingest('s',{'events':[]})
-        with self.assertRaises(Missing):self.store.snapshot('missing')
-        self.store.create({'name':'other','width':10,'lateness':0});self.send(item())
-        self.store.ingest('other',{'events':[item()]})
-        self.assertEqual(self.store.snapshot('other')['windows'][0]['start'],10)
-        with self.assertRaises(Conflict):self.store.create({'name':'s','width':1,'lateness':0})
+    def test_workspace_lock_is_exclusive_and_releases(self):
+        path = Path(self.temp.name) / "owner.lock"
+        first = WorkspaceLock(path)
+        try:
+            with self.assertRaises(Conflict):
+                WorkspaceLock(path)
+        finally:
+            first.close()
+        second = WorkspaceLock(path)
+        second.close()
 
 
-if __name__=='__main__':
+if __name__ == "__main__":
     unittest.main()
