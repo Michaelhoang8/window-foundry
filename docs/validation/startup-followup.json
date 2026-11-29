@@ -1,0 +1,25 @@
+{
+  "recorded_at": "2026-11-29T23:38:28.501145+00:00",
+  "failed_hosted_run": "https://github.com/Michaelhoang8/window-foundry/actions/runs/46323942198",
+  "observed_failure": "First gated publisher received Kafka _TRANSPORT after connection refusal. The helper had reported Docker Running; no broker log was retained in that failed artifact. Whether the container exited or was still starting cannot be determined from that artifact.",
+  "fix": "Start requires actual cluster metadata within a 45-second readiness budget, checks owned container liveness, and includes owned state/log tail on failure. CI always retains broker stdout/stderr. No processing module changed.",
+  "executed": [
+    {
+      "command": ".runtime/venv/Scripts/python.exe -B -m unittest tests.test_broker_startup -v",
+      "tests": 4,
+      "passed": 4,
+      "scope": "Mocked container/metadata/clock readiness boundaries; no container mutations"
+    },
+    {
+      "command": ".runtime/venv/Scripts/python.exe -B scripts/broker.py start",
+      "outcome": "Existing owned running broker returned actual cluster metadata; no restart",
+      "cluster_id": "bWF0ZXJpYWxLZm91bmRyeQ"
+    }
+  ],
+  "reviewed_files": {
+    "scripts/broker.py": "38cc1388956bcd90ed8d2a4665f5011b3cdb772df1c1eb13e3440430445f7923",
+    "tests/test_broker_startup.py": "19defa3a5c658e6462e113192480cb493ca8ad9e6f467f3a5082ead266d2dfb2",
+    ".github/workflows/test.yml": "63435796773986d10bc203d21d2e7a6b40c6e18bc073921a8f4530da3d86376c"
+  },
+  "hosted_recovery_rerun": "Pending publication by parent; no success claim."
+}

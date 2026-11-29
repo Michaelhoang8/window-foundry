@@ -19,6 +19,8 @@ Pause fences writes before stopping. Kill worker terminates the exact child proc
 
 Stopping preserves the volume and workspace. Replaced cluster/topic identities fail closed for old studies. Do not manually adopt another topic UUID or edit checkpoint rows. A new experiment gets a new study or workspace.
 
+Start waits for actual Kafka metadata, not just Docker's running flag. Its 45-second protocol readiness budget fails with the owned container state and log tail if startup exits or remains unavailable. An authorization failure is reported immediately. Hosted CI retains broker logs alongside worker logs for startup diagnosis.
+
 The experimental native image is downloaded by Docker when absent. Retention is disabled for finite studies; accumulated logs and workspaces are not automatically pruned. Inspect volume usage before repeated drills. There is intentionally no broad destructive cleanup command.
 
 ## Actual failure drill

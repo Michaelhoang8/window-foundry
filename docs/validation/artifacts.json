@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "verified_at": "2026-11-29T23:32:58.837181+00:00",
+  "verified_at": "2026-11-29T23:38:32.209686+00:00",
   "independent_reports_recomputed": [
     "before-commit-recovery",
     "after-commit-recovery",
@@ -15,8 +15,8 @@
       "sha256": "372e3f567429f6c31092c77783fcfc596115272099e6263b1187bb345ea72b19"
     },
     ".github/workflows/test.yml": {
-      "bytes": 1534,
-      "sha256": "11035db349cab78c5b3b89e59433303a0c3fb99ab31698a352ce3f76549b09e1"
+      "bytes": 1793,
+      "sha256": "63435796773986d10bc203d21d2e7a6b40c6e18bc073921a8f4530da3d86376c"
     },
     "docs/ARCHITECTURE.md": {
       "bytes": 5108,
@@ -35,8 +35,8 @@
       "sha256": "c2f83790db1447e6edc4168bdba357a91a4f30928b1763c998d8947916aa2036"
     },
     "docs/RUNBOOK.md": {
-      "bytes": 3496,
-      "sha256": "02f5a232a82245815fbd7ec59ec612ab59a92150dcecc645d8a8de8ce00e83cd"
+      "bytes": 3824,
+      "sha256": "aabf834df7e38e5299940b58043e42440e9c83debfe1705dbde591212b7540f0"
     },
     "docs/screenshots/broker-receipts.jpg": {
       "bytes": 250864,
@@ -170,13 +170,17 @@
       "bytes": 2467,
       "sha256": "56dd4ef8a23cf1e796d3e09f1e6ccd2c757c12858bb4c827079b1386b66855ca"
     },
+    "docs/validation/startup-followup.json": {
+      "bytes": 1573,
+      "sha256": "2ad16c7fe64927434f722373a8861627e1afd59179d54d0e16529e8354bc497e"
+    },
     "docs/validation/tests.json": {
       "bytes": 1707,
       "sha256": "55e2cd1e298ec7a318ac876b6731e10b0a34bc1629996fb93cb151fe783dc4a3"
     },
     "docs/VALIDATION.md": {
-      "bytes": 7349,
-      "sha256": "2ed10e7b87374f52cf70e0a71a0d6aacf2570361c283d90d5268dc2421aeec6a"
+      "bytes": 8097,
+      "sha256": "2a3be1b44f712ab1a6f9877e5dc6f544daeec955e8e0fa6e6c5f88fbe9cb7706"
     },
     "foundry/__init__.py": {
       "bytes": 57,
@@ -235,8 +239,8 @@
       "sha256": "43b486cd41e0be9d14e68d1e6972c93899c9c8fb79a77032bc32a44d9e441afc"
     },
     "scripts/broker.py": {
-      "bytes": 6053,
-      "sha256": "7ab45104d7131f1658a41c5304e25bbc1be412ae10a527b72a0c35b66223e7c7"
+      "bytes": 7977,
+      "sha256": "38cc1388956bcd90ed8d2a4665f5011b3cdb772df1c1eb13e3440430445f7923"
     },
     "scripts/finalize.py": {
       "bytes": 4192,
@@ -317,6 +321,10 @@
     "tests/frontend.test.mjs": {
       "bytes": 2762,
       "sha256": "044e9c10d01a745f9a884cd188d34972400fbf6c6d8deae8ca2c55d515af2f75"
+    },
+    "tests/test_broker_startup.py": {
+      "bytes": 2886,
+      "sha256": "19defa3a5c658e6462e113192480cb493ca8ad9e6f467f3a5082ead266d2dfb2"
     },
     "tests/test_http.py": {
       "bytes": 3934,

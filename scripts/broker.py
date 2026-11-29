@@ -3,7 +3,11 @@
 import argparse
 import json
 import subprocess
+import time
 from pathlib import Path
+
+from confluent_kafka import KafkaError, KafkaException
+from confluent_kafka.admin import AdminClient
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = (
@@ -15,20 +19,60 @@ VOLUME = "window-foundry-kafka-data"
 PORT = 19110
 
 
-def docker(*args, check=True):
+def docker(*args, check=True, timeout=120):
     return subprocess.run(
-        ["docker", *args], check=check, capture_output=True, text=True, timeout=120
+        ["docker", *args], check=check, capture_output=True, text=True, timeout=timeout
     )
 
 
 def inspect():
-    result = docker("inspect", NAME, check=False)
+    result = docker("inspect", NAME, check=False, timeout=5)
     if result.returncode:
         return None
     value = json.loads(result.stdout)[0]
     if value["Config"]["Labels"].get("window-foundry-owned") != "2026-11-29":
         raise RuntimeError("Refusing container without this project's ownership label")
     return value
+
+
+def startup_failure(message, current):
+    logs = docker("logs", "--tail", "60", NAME, check=False, timeout=5)
+    state = current.get("State", {}) if current else {"missing": True}
+    return RuntimeError(
+        message
+        + "\nOwned container state: "
+        + json.dumps(state)
+        + "\nOwned broker log tail:\n"
+        + (logs.stdout + logs.stderr)[-12000:]
+    )
+
+
+def wait_ready(timeout=45):
+    """Docker Running is not protocol readiness; fail with owned startup diagnostics."""
+    admin = AdminClient({"bootstrap.servers": f"127.0.0.1:{PORT}", "log_level": 0})
+    deadline = time.monotonic() + timeout
+    transient = {
+        KafkaError._TRANSPORT,
+        KafkaError._TIMED_OUT,
+        KafkaError._ALL_BROKERS_DOWN,
+        KafkaError.BROKER_NOT_AVAILABLE,
+        KafkaError.LEADER_NOT_AVAILABLE,
+    }
+    while True:
+        current = inspect()
+        if current is None or not current["State"]["Running"]:
+            raise startup_failure("Owned Kafka container exited before readiness", current)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise startup_failure("Kafka protocol readiness deadline exceeded", current)
+        try:
+            metadata = admin.list_topics(timeout=min(1.5, remaining))
+            if metadata.cluster_id and metadata.brokers:
+                return metadata.cluster_id
+        except KafkaException as error:
+            if error.args[0].code() not in transient:
+                raise startup_failure("Kafka readiness failed: " + str(error), current) from error
+        time.sleep(min(0.1, max(0, deadline - time.monotonic())))
 
 
 def main():
@@ -131,6 +175,8 @@ def main():
                 command.extend(["-e", f"{key}={value}"])
             command.append(IMAGE)
             print(docker(*command).stdout)
+        cluster_id = wait_ready()
+        print(json.dumps({"kafka_ready": True, "cluster_id": cluster_id}))
         current = inspect()
     elif args.action in {"stop", "kill"}:
         if current is None:
@@ -140,7 +186,8 @@ def main():
     elif args.action == "logs":
         if current is None:
             raise RuntimeError("Owned broker does not exist")
-        print(docker("logs", "--tail", "60", NAME).stdout)
+        logs = docker("logs", "--tail", "60", NAME)
+        print(logs.stdout + logs.stderr)
     if current:
         print(
             json.dumps(

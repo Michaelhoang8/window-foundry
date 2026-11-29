@@ -39,6 +39,12 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python scripts/broker.py start
       - run: python scripts/qualify.py --workspace .runtime/ci-drill --output .runtime/ci-evidence --broker-restart
+      - name: Retain owned broker diagnostics
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p .runtime
+          python scripts/broker.py logs > .runtime/kafka-container.log 2>&1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,6 +53,7 @@ jobs:
           path: |
             .runtime/ci-evidence/
             .runtime/ci-drill/*.log
+            .runtime/kafka-container.log
           if-no-files-found: warn
       - run: python scripts/broker.py stop
         if: always()
