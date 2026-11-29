@@ -68,6 +68,8 @@ python scripts/qualify.py --workspace .runtime/my-drill --output .runtime/my-evi
 
 This deliberately stops and restarts **only** `window-foundry-kafka`; do not run it while another Window Foundry study is active. CI runs temporary tests on Windows and Linux and real-broker recovery on Linux.
 
+Hosted [run 46324462581](https://github.com/Michaelhoang8/window-foundry/actions/runs/46324462581) passed all three jobs at commit `c41ac205d4d012e603ed39553b372edda7a4eadf`, including the full Ubuntu broker/process drill. Its [retained exports, original oracle reports and independent re-verification](docs/validation/ci/run.json) reproduce the local recovery result against the same source and processing identities. Broker startup now waits for actual protocol metadata; Docker's running flag alone is insufficient.
+
 ## Context
 
 The scope follows [Affirm Software Engineer I, Backend (Streaming Infra)](https://job-boards.greenhouse.io/affirm/jobs/8201471003): event processing, Kafka, Python, reliable infrastructure, and testing. The posting requires prior backend work or internship experience despite its Engineer I title. This is an independent portfolio project, with no employer or government affiliation.

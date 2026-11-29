@@ -21,5 +21,11 @@
     "tests/test_broker_startup.py": "19defa3a5c658e6462e113192480cb493ca8ad9e6f467f3a5082ead266d2dfb2",
     ".github/workflows/test.yml": "63435796773986d10bc203d21d2e7a6b40c6e18bc073921a8f4530da3d86376c"
   },
-  "hosted_recovery_rerun": "Pending publication by parent; no success claim."
+  "hosted_recovery_rerun": {
+    "run_id": 46324462581,
+    "url": "https://github.com/Michaelhoang8/window-foundry/actions/runs/46324462581",
+    "commit": "c41ac205d4d012e603ed39553b372edda7a4eadf",
+    "outcome": "All 3 jobs succeeded, including actual broker recovery; all five downloaded reports independently reverified.",
+    "evidence": "docs/validation/ci/run.json"
+  }
 }

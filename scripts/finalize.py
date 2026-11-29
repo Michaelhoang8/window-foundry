@@ -36,6 +36,22 @@ def main():
         if actual != retained:
             raise ValueError("Retained independent report differs: " + name)
         reports.append(name)
+    hosted = ROOT / "docs/validation/ci/qualification"
+    if hosted.exists():
+        for name in [
+            "before-commit-recovery",
+            "after-commit-recovery",
+            "recovered-stress",
+            "replayed-stress",
+            "ordered",
+        ]:
+            side = hosted / (name + "-late-topic.json.gz")
+            actual = verify(
+                read(hosted / (name + ".json.gz")), side=read(side) if side.exists() else None
+            )
+            if actual != read(hosted / (name + "-oracle.json")):
+                raise ValueError("Hosted independent report differs: " + name)
+            reports.append("hosted/" + name)
     browser = ROOT / "docs/validation/browser-study.json.gz"
     if browser.exists():
         actual = verify(

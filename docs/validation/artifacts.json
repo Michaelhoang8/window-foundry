@@ -1,12 +1,17 @@
 {
   "schema": 1,
-  "verified_at": "2026-11-29T23:38:32.209686+00:00",
+  "verified_at": "2026-11-29T23:43:17.474643+00:00",
   "independent_reports_recomputed": [
     "before-commit-recovery",
     "after-commit-recovery",
     "recovered-stress",
     "replayed-stress",
     "ordered",
+    "hosted/before-commit-recovery",
+    "hosted/after-commit-recovery",
+    "hosted/recovered-stress",
+    "hosted/replayed-stress",
+    "hosted/ordered",
     "browser-study"
   ],
   "files": {
@@ -102,6 +107,70 @@
       "bytes": 1951047,
       "sha256": "4e77520cc0cff55df8f5a831330feac45af8b969668f7de1776dbbb2b4b5ed1c"
     },
+    "docs/validation/ci/broker.log": {
+      "bytes": 8353,
+      "sha256": "a3741ea2bcfe3f0f351e0da4e209f83763072ac779ffec9865eb8ba8c25d0e0b"
+    },
+    "docs/validation/ci/qualification/after-commit-recovery-oracle.json": {
+      "bytes": 956,
+      "sha256": "2355e386ed9a2b9509fdb3cf115cea9ad1540a95d3ac55e8f6f3364e4013e009"
+    },
+    "docs/validation/ci/qualification/after-commit-recovery.json.gz": {
+      "bytes": 1083359,
+      "sha256": "763630f14995bc9ea1f8a9524b15b90b97d6ef52fe66ed57964f185a027cb3fb"
+    },
+    "docs/validation/ci/qualification/before-commit-recovery-oracle.json": {
+      "bytes": 898,
+      "sha256": "8479d7d446aaac354ad1d26f2cb2a69c3e1f49a073d778d49fdec656df6c3525"
+    },
+    "docs/validation/ci/qualification/before-commit-recovery.json.gz": {
+      "bytes": 1059617,
+      "sha256": "4813e174e84893060aba0c2ecebb371b0aa9dcd3bac12f97f3ae3963ed7f51a2"
+    },
+    "docs/validation/ci/qualification/ordered-late-topic.json.gz": {
+      "bytes": 175,
+      "sha256": "183fe004c2868d41d182c578b6f897387d98a467628dae09b0d265fc22981ce3"
+    },
+    "docs/validation/ci/qualification/ordered-oracle.json": {
+      "bytes": 941,
+      "sha256": "711ea20ad5554650741ebffbd999a221a0878da578c65ea25bd9ceda69ef0ad7"
+    },
+    "docs/validation/ci/qualification/ordered.json.gz": {
+      "bytes": 1858540,
+      "sha256": "5e168fb3107d4778016b9b3bfbc0f34fe0fb0017e4abee64e08b1833ee22a8da"
+    },
+    "docs/validation/ci/qualification/qualification.json": {
+      "bytes": 13577,
+      "sha256": "c9798b26cd69a16c4307b93f1340d58440e1da3433d5d83b9efad85063f9fcef"
+    },
+    "docs/validation/ci/qualification/recovered-stress-late-topic.json.gz": {
+      "bytes": 50414,
+      "sha256": "491701b65fa0e68d2f5e2083f62824d612217897686a675e12c41f4845811615"
+    },
+    "docs/validation/ci/qualification/recovered-stress-oracle.json": {
+      "bytes": 1064,
+      "sha256": "22e99e7f79da11631b6c489935df0d0298b6d740f6b97197436fc2c8581dcd5c"
+    },
+    "docs/validation/ci/qualification/recovered-stress.json.gz": {
+      "bytes": 1964506,
+      "sha256": "27c64958047cc54f3429fa4901cac1518af53ba18b24979eedff536ce52a69da"
+    },
+    "docs/validation/ci/qualification/replayed-stress-late-topic.json.gz": {
+      "bytes": 50414,
+      "sha256": "491701b65fa0e68d2f5e2083f62824d612217897686a675e12c41f4845811615"
+    },
+    "docs/validation/ci/qualification/replayed-stress-oracle.json": {
+      "bytes": 1064,
+      "sha256": "22e99e7f79da11631b6c489935df0d0298b6d740f6b97197436fc2c8581dcd5c"
+    },
+    "docs/validation/ci/qualification/replayed-stress.json.gz": {
+      "bytes": 1964554,
+      "sha256": "8416f1e6df0c541273354ec69e14e3c21cc014bb8e84a052d7bfb3e847f9afd1"
+    },
+    "docs/validation/ci/run.json": {
+      "bytes": 10584,
+      "sha256": "4f38e5d98ae2ae14798f440e781ddf60aad74b1f24e6a828d3f87fe0161fd0b7"
+    },
     "docs/validation/independent-review.json": {
       "bytes": 2235,
       "sha256": "7796e8d024f643c3bfa7f9318825a829bc4bc1b67aaa8a2406a71a18fffaf89f"
@@ -171,16 +240,16 @@
       "sha256": "56dd4ef8a23cf1e796d3e09f1e6ccd2c757c12858bb4c827079b1386b66855ca"
     },
     "docs/validation/startup-followup.json": {
-      "bytes": 1573,
-      "sha256": "2ad16c7fe64927434f722373a8861627e1afd59179d54d0e16529e8354bc497e"
+      "bytes": 1874,
+      "sha256": "42a33f4b0d053d130d39348646cc0aa0e0fa60ebcbe993ba9154f989bec750e3"
     },
     "docs/validation/tests.json": {
       "bytes": 1707,
       "sha256": "55e2cd1e298ec7a318ac876b6731e10b0a34bc1629996fb93cb151fe783dc4a3"
     },
     "docs/VALIDATION.md": {
-      "bytes": 8097,
-      "sha256": "2a3be1b44f712ab1a6f9877e5dc6f544daeec955e8e0fa6e6c5f88fbe9cb7706"
+      "bytes": 8429,
+      "sha256": "d602e92ae234cf7d8c38f9080ae3dc84331a3fc93b658a562ae41cdaedbe77c4"
     },
     "foundry/__init__.py": {
       "bytes": 57,
@@ -227,8 +296,8 @@
       "sha256": "361c0f30b0f07bff6c8b9b559e1f71e708d10180be595aab6cb5ec4759b6230b"
     },
     "README.md": {
-      "bytes": 7397,
-      "sha256": "c841fd0e58e71ef7651864b7e7dad499a3566875510a84080e28d2cf774cdac7"
+      "bytes": 7917,
+      "sha256": "9b75a6fcdecb3f04a112dc762a04d0447c730b417be7b0804be9733d1734809f"
     },
     "requirements.txt": {
       "bytes": 24,
@@ -243,8 +312,8 @@
       "sha256": "38cc1388956bcd90ed8d2a4665f5011b3cdb772df1c1eb13e3440430445f7923"
     },
     "scripts/finalize.py": {
-      "bytes": 4192,
-      "sha256": "1c9091de8410e6d2f156c504f6141a87a2c478ea1cc4a86e528b03d413681ada"
+      "bytes": 4851,
+      "sha256": "bb071ed5de9822d5d34cb95a840135c2558fa5ebd612247f71a2199e87197bf0"
     },
     "scripts/qualify.py": {
       "bytes": 13280,
