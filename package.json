@@ -1,9 +1,0 @@
-{
-  "name": "window-foundry",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "check": "node --check web/app.js && node --check legacy/app.js",
-    "test": "node --test tests/frontend.test.mjs"
-  }
-}

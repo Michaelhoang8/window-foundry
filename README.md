@@ -2,7 +2,9 @@
 
 A broker-backed event-time workbench for **8,777 real ECCC hourly observations** from Calgary in 2024. Inspect readings, choose a window policy, replay authored delivery delays through a local Kafka broker, and follow the watermark, durable checkpoints, late outputs, and crash recovery.
 
-![Completed broker replay with source temperature trace and window ledger](docs/screenshots/replay.jpg)
+![A week of Calgary air temperature replayed through Kafka, with late and expired readings marked](docs/screenshots/readme-hero.png)
+
+<sub>[Full screen](docs/screenshots/replay.jpg)</sub>
 
 The main view is a weekly temperature trace with an annual overview. A window ledger and partition offsets sit beside the actual processing controls. **Literata** and **Inconsolata** are bundled locally under the SIL Open Font License.
 
