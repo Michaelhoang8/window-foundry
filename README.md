@@ -74,9 +74,7 @@ Hosted [run 46324462581](https://github.com/Michaelhoang8/window-foundry/actions
 
 ## Context
 
-The scope follows [Affirm Software Engineer I, Backend (Streaming Infra)](https://job-boards.greenhouse.io/affirm/jobs/8201471003): event processing, Kafka, Python, reliable infrastructure, and testing. The posting requires prior backend work or internship experience despite its Engineer I title. This is an independent portfolio project, with no employer or government affiliation.
-
-[Job source](docs/job-source.json) · [Interview guide](docs/INTERVIEW.md) · [Data provenance](docs/DATA.md)
+[Data provenance](docs/DATA.md)
 
 The original Python/SQLite application and tests remain under [legacy/](legacy/README.md). Run it separately from that directory with `python run.py --port 8000`; it uses fictional manually entered events and no Kafka. Historical legacy screenshots describe that implementation only.
 
