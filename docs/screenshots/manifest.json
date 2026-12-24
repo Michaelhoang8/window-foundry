@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "method": "Original JPEG screenshots of the running application captured through CUA; no generated or composited app views. Root reviewer performed visible workflow and visual inspection; finalization checks exact files and dimensions. Desktop viewport height is not inferred from full-page raster dimensions.",
+  "method": "Original JPEG screenshots of the running application captured in a local browser; no generated or composited app views. Reviewer performed visible workflow and visual inspection; finalization checks exact files and dimensions. Desktop viewport height is not inferred from full-page raster dimensions.",
   "theme": "Dark ink with teal, amber and coral processing states",
   "fonts": [
     "Literata",
