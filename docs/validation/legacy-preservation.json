@@ -1,0 +1,83 @@
+{
+  "baseline": "afc6b2d27992624e9782be87b734824e58e71485",
+  "checks": [
+    {
+      "original": "app.js",
+      "retained": "legacy/app.js",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "b9fe19a44af4aa5ffc00b1328f75f0471ff05f5caa4a8735ce2635df8ac22af3"
+    },
+    {
+      "original": "index.html",
+      "retained": "legacy/index.html",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "01a026b5c68f3dff022de545ff25a18fed1775f9b99fce6900a1668810d6a57a"
+    },
+    {
+      "original": "run.py",
+      "retained": "legacy/run.py",
+      "exact_bytes_match": false,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "f07dc3ac0ce6dce4c24af855d533d5f3fb05b9e359ead1a8a2e0157aa2c1c167"
+    },
+    {
+      "original": "store.py",
+      "retained": "legacy/store.py",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "c87921f15d2698eecd8fe86f8ea1181ae27128f4bda3090b43c08baab059e6eb"
+    },
+    {
+      "original": "style.css",
+      "retained": "legacy/style.css",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "838030ad04146b65f47f9ed22d0ccb495fb042fcdef081631e6596ff0c770f6a"
+    },
+    {
+      "original": "README.md",
+      "retained": "legacy/README.md",
+      "exact_bytes_match": false,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "94e684aaaa24c15a94c65299945289a9972df2c7dbb2f57f5b3ce0ad3978b044"
+    },
+    {
+      "original": "tests/test_http.py",
+      "retained": "legacy/tests/test_http.py",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "6cfb0d1c5f5eab2973151405c3bce99cf97455fa8a7bd9e0953a40f750a51098"
+    },
+    {
+      "original": "tests/test_store.py",
+      "retained": "legacy/tests/test_store.py",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "b23530aada1cc67e3f81b0cef3cfc24ebe33e41ee3fd199efae1c1f957b0f272"
+    },
+    {
+      "original": "docs/example-batch.json",
+      "retained": "legacy/docs/example-batch.json",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "c729bbb49c90045bf920f49a20ab458d0bba53baf12cd62af05f28f7c921cb49"
+    },
+    {
+      "original": "docs/example-log.json",
+      "retained": "legacy/docs/example-log.json",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "07dd71b36b17a32314053b298d70f881fc551ec96d0aa43e991c6bf66a776516"
+    },
+    {
+      "original": "docs/workbench.png",
+      "retained": "legacy/docs/workbench.png",
+      "exact_bytes_match": true,
+      "lf_normalized_match": true,
+      "baseline_blob_sha256": "6e6348415f8f9a30d471265026e00cde0edcd010611729daedbbb4838ffddaa7"
+    }
+  ],
+  "scope": "Read-only comparison against baseline Git blobs; no Git mutations."
+}

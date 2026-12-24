@@ -1,0 +1,422 @@
+{
+  "schema": 1,
+  "finished_at": "2026-11-29T23:02:30.400634+00:00",
+  "implementation": {
+    "foundry/contract.py": "73a5466aae65a6f5378982f4f729af609f618396b9294f5ea8c58ee833db98c2",
+    "foundry/source.py": "02ae88a7157815be196b234f1adfcbe34d185b09f8cf2ad6121c8a91c26439ce",
+    "foundry/store.py": "38524610bf0af4e84bfd62ccd5ff21563d59c36d46e287a5fa93589c3f0e5bbd",
+    "foundry/kafka.py": "15bbc90265272059c3deb63e28c3259b61910249d2dd15c812dcbcbfb9151b75",
+    "foundry/runtime.py": "088f3b82f7783a330690cf2b4a3bd6a2cbef21b33567ecd7cc0ac01226cf5314",
+    "foundry/worker.py": "a962696fc5917aa707b0c3a678fec78fc73c30a7c5f5a123ad99337f5013faf1",
+    "foundry/identity.py": "561374cb73155510e1390c385430c9e9b923d641c3074e1c3915cf554465201c"
+  },
+  "events": [
+    {
+      "at": "2026-11-29T22:59:15.440565+00:00",
+      "event": "owned-stdin-eof",
+      "gate": {
+        "pid": 33596,
+        "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+        "token": "2b5a742b55084144b71adfe9ec92fc7f",
+        "phase": "before-input-ack",
+        "result": {
+          "topic": "wf-7cbb0d96e91b4e1c9fcda839feecabcd",
+          "partition": 0,
+          "offset": 0,
+          "delivery": 1,
+          "id": null,
+          "label": "observation"
+        }
+      },
+      "exit_code": 71,
+      "durable_receipts": 0,
+      "offsets": [
+        0,
+        0
+      ],
+      "acknowledged": 0,
+      "side_acknowledged": 0
+    },
+    {
+      "at": "2026-11-29T22:59:49.892051+00:00",
+      "event": "forced-process-kill",
+      "gate": {
+        "pid": 27036,
+        "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+        "token": "c80c809aa24741fca8e450a1a79fb1fa",
+        "phase": "before-input-ack",
+        "result": {
+          "topic": "wf-7cbb0d96e91b4e1c9fcda839feecabcd",
+          "partition": 0,
+          "offset": 4497,
+          "delivery": 8995,
+          "id": null,
+          "label": "finite-replay-end"
+        }
+      },
+      "exit_code": 1,
+      "durable_receipts": 0,
+      "offsets": [
+        0,
+        0
+      ],
+      "acknowledged": 8982,
+      "side_acknowledged": 0
+    },
+    {
+      "at": "2026-11-29T22:59:50.594150+00:00",
+      "event": "worker-completed",
+      "mode": "produce",
+      "state": "ready",
+      "pid": 9184,
+      "exit_code": 0
+    },
+    {
+      "at": "2026-11-29T22:59:51.395674+00:00",
+      "event": "forced-process-kill",
+      "gate": {
+        "pid": 40928,
+        "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+        "token": "571301a3b27d4b4f88abcda172c2f7ec",
+        "phase": "before-input-commit",
+        "result": {
+          "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+          "partition": 0,
+          "offset": 16,
+          "receipt": 33,
+          "count": 33
+        }
+      },
+      "exit_code": 1,
+      "durable_receipts": 32,
+      "offsets": [
+        16,
+        16
+      ],
+      "acknowledged": 8996,
+      "side_acknowledged": 0
+    },
+    {
+      "at": "2026-11-29T22:59:52.031888+00:00",
+      "event": "independent-oracle",
+      "schema": 1,
+      "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+      "state": "interrupted",
+      "source_records": 8777,
+      "missing_utc_hours": [
+        "2024-02-21T19:00:00+00:00",
+        "2024-02-21T20:00:00+00:00",
+        "2024-02-21T21:00:00+00:00",
+        "2024-02-21T22:00:00+00:00",
+        "2024-09-27T04:00:00+00:00",
+        "2024-10-30T03:00:00+00:00",
+        "2024-12-28T14:00:00+00:00"
+      ],
+      "receipts": 32,
+      "unique_observations": 31,
+      "window_aggregates": 6,
+      "counts": {
+        "on-time": 29,
+        "duplicate-event": 1,
+        "late": 1,
+        "expired": 1
+      },
+      "offsets": [
+        16,
+        16
+      ],
+      "late_kafka": null,
+      "current_source_checked": true,
+      "scope": "Independent original-page decoding, authored plan reconstruction, receipt-order state reduction and exact aggregate/checkpoint/outbox comparison. Kafka side records, when supplied, are readback evidence; this verifier does not contact the broker."
+    },
+    {
+      "at": "2026-11-29T22:59:53.745357+00:00",
+      "event": "forced-process-kill",
+      "gate": {
+        "pid": 5316,
+        "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+        "token": "4431c08fdc3e42be84b60cb156f9b8ba",
+        "phase": "after-input-commit",
+        "result": {
+          "count": 256,
+          "sequence": 288,
+          "disposition": "on-time",
+          "watermark": 1704686400,
+          "after_watermark": 1704686400
+        }
+      },
+      "exit_code": 1,
+      "durable_receipts": 288,
+      "offsets": [
+        144,
+        144
+      ],
+      "acknowledged": 8996,
+      "side_acknowledged": 0
+    },
+    {
+      "at": "2026-11-29T22:59:53.813619+00:00",
+      "event": "sqlite-ahead-of-kafka-group",
+      "group_offsets": [
+        116,
+        116
+      ],
+      "sqlite_next_offsets": [
+        144,
+        144
+      ]
+    },
+    {
+      "at": "2026-11-29T22:59:54.477993+00:00",
+      "event": "independent-oracle",
+      "schema": 1,
+      "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+      "state": "interrupted",
+      "source_records": 8777,
+      "missing_utc_hours": [
+        "2024-02-21T19:00:00+00:00",
+        "2024-02-21T20:00:00+00:00",
+        "2024-02-21T21:00:00+00:00",
+        "2024-02-21T22:00:00+00:00",
+        "2024-09-27T04:00:00+00:00",
+        "2024-10-30T03:00:00+00:00",
+        "2024-12-28T14:00:00+00:00"
+      ],
+      "receipts": 288,
+      "unique_observations": 181,
+      "window_aggregates": 31,
+      "counts": {
+        "on-time": 170,
+        "duplicate-event": 4,
+        "late": 7,
+        "expired": 4,
+        "quarantine": 3,
+        "duplicate-delivery": 100
+      },
+      "offsets": [
+        144,
+        144
+      ],
+      "late_kafka": null,
+      "current_source_checked": true,
+      "scope": "Independent original-page decoding, authored plan reconstruction, receipt-order state reduction and exact aggregate/checkpoint/outbox comparison. Kafka side records, when supplied, are readback evidence; this verifier does not contact the broker."
+    },
+    {
+      "at": "2026-11-29T22:59:55.055854+00:00",
+      "event": "owned-broker-kill",
+      "output": "window-foundry-kafka\n\n{\n  \"name\": \"window-foundry-kafka\",\n  \"id\": \"296bf4e17259b0c8e86de6f26c27437cae254e82b04b5c9210835c138d3a4f43\",\n  \"image\": \"sha256:7a360bbdfe201159c0e8834363197cda39bee5ed18afcc76bda4f98c74606e1e\",\n  \"running\": false,\n  \"oom_killed\": false,\n  \"memory_limit_bytes\": 805306368,\n  \"cpu_limit\": 1.0,\n  \"ports\": {}\n}\n"
+    },
+    {
+      "at": "2026-11-29T23:00:03.553574+00:00",
+      "event": "worker-completed",
+      "mode": "consume",
+      "state": "error",
+      "pid": 18816,
+      "exit_code": 1
+    },
+    {
+      "at": "2026-11-29T23:00:03.585017+00:00",
+      "event": "actual-broker-unavailable",
+      "error": "KafkaError{code=_TRANSPORT,val=-195,str=\"Failed to get metadata: Local: Broker transport failure\"}",
+      "unchanged_receipts": 288
+    },
+    {
+      "at": "2026-11-29T23:00:04.460279+00:00",
+      "event": "owned-broker-start",
+      "output": "window-foundry-kafka\n\n{\n  \"name\": \"window-foundry-kafka\",\n  \"id\": \"296bf4e17259b0c8e86de6f26c27437cae254e82b04b5c9210835c138d3a4f43\",\n  \"image\": \"sha256:7a360bbdfe201159c0e8834363197cda39bee5ed18afcc76bda4f98c74606e1e\",\n  \"running\": true,\n  \"oom_killed\": false,\n  \"memory_limit_bytes\": 805306368,\n  \"cpu_limit\": 1.0,\n  \"ports\": {\n    \"9092/tcp\": [\n      {\n        \"HostIp\": \"127.0.0.1\",\n        \"HostPort\": \"19110\"\n      }\n    ]\n  }\n}\n"
+    },
+    {
+      "at": "2026-11-29T23:00:57.024268+00:00",
+      "event": "forced-process-kill",
+      "gate": {
+        "pid": 8704,
+        "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+        "token": "210fa6d8b7cf486582ff620bb57f15c2",
+        "phase": "before-side-ack",
+        "result": {
+          "topic": "wf-7cbb0d96e91b4e1c9fcda839feecabcd-late",
+          "partition": 0,
+          "offset": 0,
+          "delivery": null,
+          "id": "3031094.2023.12.31.21",
+          "label": null
+        }
+      },
+      "exit_code": 1,
+      "durable_receipts": 9110,
+      "offsets": [
+        4499,
+        4611
+      ],
+      "acknowledged": 8996,
+      "side_acknowledged": 0
+    },
+    {
+      "at": "2026-11-29T23:00:59.776758+00:00",
+      "event": "worker-completed",
+      "mode": "consume",
+      "state": "completed",
+      "pid": 30696,
+      "exit_code": 0
+    },
+    {
+      "at": "2026-11-29T23:01:00.887173+00:00",
+      "event": "independent-oracle",
+      "schema": 1,
+      "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+      "state": "completed",
+      "source_records": 8777,
+      "missing_utc_hours": [
+        "2024-02-21T19:00:00+00:00",
+        "2024-02-21T20:00:00+00:00",
+        "2024-02-21T21:00:00+00:00",
+        "2024-02-21T22:00:00+00:00",
+        "2024-09-27T04:00:00+00:00",
+        "2024-10-30T03:00:00+00:00",
+        "2024-12-28T14:00:00+00:00"
+      ],
+      "receipts": 9110,
+      "unique_observations": 8777,
+      "window_aggregates": 1464,
+      "counts": {
+        "on-time": 8257,
+        "duplicate-event": 214,
+        "late": 409,
+        "expired": 111,
+        "quarantine": 3,
+        "duplicate-delivery": 114,
+        "end": 2
+      },
+      "offsets": [
+        4499,
+        4611
+      ],
+      "late_kafka": {
+        "records": 620,
+        "unique_effect_ids": 520,
+        "duplicate_deliveries": 100
+      },
+      "current_source_checked": true,
+      "scope": "Independent original-page decoding, authored plan reconstruction, receipt-order state reduction and exact aggregate/checkpoint/outbox comparison. Kafka side records, when supplied, are readback evidence; this verifier does not contact the broker."
+    },
+    {
+      "at": "2026-11-29T23:01:00.889169+00:00",
+      "event": "trailing-duplicate-end-drained",
+      "captured_highs": [
+        4499,
+        4611
+      ],
+      "checkpoints": [
+        4499,
+        4611
+      ]
+    },
+    {
+      "at": "2026-11-29T23:01:14.017445+00:00",
+      "event": "worker-completed",
+      "mode": "consume",
+      "state": "completed",
+      "pid": 23336,
+      "exit_code": 0
+    },
+    {
+      "at": "2026-11-29T23:01:14.160001+00:00",
+      "event": "full-kafka-rewind",
+      "records_read": 9110,
+      "changed_database_effects": 0
+    },
+    {
+      "at": "2026-11-29T23:01:15.291436+00:00",
+      "event": "independent-oracle",
+      "schema": 1,
+      "study": "7cbb0d96e91b4e1c9fcda839feecabcd",
+      "state": "completed",
+      "source_records": 8777,
+      "missing_utc_hours": [
+        "2024-02-21T19:00:00+00:00",
+        "2024-02-21T20:00:00+00:00",
+        "2024-02-21T21:00:00+00:00",
+        "2024-02-21T22:00:00+00:00",
+        "2024-09-27T04:00:00+00:00",
+        "2024-10-30T03:00:00+00:00",
+        "2024-12-28T14:00:00+00:00"
+      ],
+      "receipts": 9110,
+      "unique_observations": 8777,
+      "window_aggregates": 1464,
+      "counts": {
+        "on-time": 8257,
+        "duplicate-event": 214,
+        "late": 409,
+        "expired": 111,
+        "quarantine": 3,
+        "duplicate-delivery": 114,
+        "end": 2
+      },
+      "offsets": [
+        4499,
+        4611
+      ],
+      "late_kafka": {
+        "records": 620,
+        "unique_effect_ids": 520,
+        "duplicate_deliveries": 100
+      },
+      "current_source_checked": true,
+      "scope": "Independent original-page decoding, authored plan reconstruction, receipt-order state reduction and exact aggregate/checkpoint/outbox comparison. Kafka side records, when supplied, are readback evidence; this verifier does not contact the broker."
+    },
+    {
+      "at": "2026-11-29T23:01:48.274671+00:00",
+      "event": "worker-completed",
+      "mode": "produce",
+      "state": "ready",
+      "pid": 21420,
+      "exit_code": 0
+    },
+    {
+      "at": "2026-11-29T23:02:29.267222+00:00",
+      "event": "worker-completed",
+      "mode": "consume",
+      "state": "completed",
+      "pid": 39452,
+      "exit_code": 0
+    },
+    {
+      "at": "2026-11-29T23:02:30.400571+00:00",
+      "event": "independent-oracle",
+      "schema": 1,
+      "study": "5861192dcc024a5996085b588ef7f594",
+      "state": "completed",
+      "source_records": 8777,
+      "missing_utc_hours": [
+        "2024-02-21T19:00:00+00:00",
+        "2024-02-21T20:00:00+00:00",
+        "2024-02-21T21:00:00+00:00",
+        "2024-02-21T22:00:00+00:00",
+        "2024-09-27T04:00:00+00:00",
+        "2024-10-30T03:00:00+00:00",
+        "2024-12-28T14:00:00+00:00"
+      ],
+      "receipts": 8779,
+      "unique_observations": 8777,
+      "window_aggregates": 1464,
+      "counts": {
+        "on-time": 8777,
+        "end": 2
+      },
+      "offsets": [
+        4338,
+        4441
+      ],
+      "late_kafka": {
+        "records": 0,
+        "unique_effect_ids": 0,
+        "duplicate_deliveries": 0
+      },
+      "current_source_checked": true,
+      "scope": "Independent original-page decoding, authored plan reconstruction, receipt-order state reduction and exact aggregate/checkpoint/outbox comparison. Kafka side records, when supplied, are readback evidence; this verifier does not contact the broker."
+    }
+  ],
+  "broker_restart_exercised": true,
+  "scope": "Actual local Kafka protocol, separate owned worker process kills, SQLite transaction recovery, real broker process restart and original-source oracle. This is not power-loss/fsync testing, multi-broker HA, Flink execution, or a production latency benchmark."
+}

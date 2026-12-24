@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "study": "7e51972bc2f24b2bad727c4abccbb274",
+  "state": "completed",
+  "source_records": 8777,
+  "missing_utc_hours": [
+    "2024-02-21T19:00:00+00:00",
+    "2024-02-21T20:00:00+00:00",
+    "2024-02-21T21:00:00+00:00",
+    "2024-02-21T22:00:00+00:00",
+    "2024-09-27T04:00:00+00:00",
+    "2024-10-30T03:00:00+00:00",
+    "2024-12-28T14:00:00+00:00"
+  ],
+  "receipts": 8996,
+  "unique_observations": 8777,
+  "window_aggregates": 1464,
+  "counts": {
+    "on-time": 8250,
+    "duplicate-event": 214,
+    "late": 413,
+    "expired": 114,
+    "quarantine": 3,
+    "end": 2
+  },
+  "offsets": [
+    4446,
+    4550
+  ],
+  "late_kafka": {
+    "records": 527,
+    "unique_effect_ids": 527,
+    "duplicate_deliveries": 0
+  },
+  "current_source_checked": true,
+  "scope": "Independent original-page decoding, authored plan reconstruction, receipt-order state reduction and exact aggregate/checkpoint/outbox comparison. Kafka side records, when supplied, are readback evidence; this verifier does not contact the broker."
+}

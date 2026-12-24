@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "acquired_at": "2026-11-29T22:11:20.858193+00:00",
+  "attribution": "Data Source: Environment and Climate Change Canada",
+  "license": "https://eccc-msc.github.io/open-data/licence/readme_en/",
+  "selection": {
+    "f": "json",
+    "CLIMATE_IDENTIFIER": "3031094",
+    "UTC_YEAR": "2024",
+    "limit": "1000",
+    "sortby": "UTC_DATE"
+  },
+  "pages": [
+    {
+      "file": "page-00000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=0",
+      "offset": 0,
+      "rows": 1000,
+      "raw_sha256": "1472a8de883b2fc559eed136544375674df8c6d1fdc4c23fd4f99ed57c258ca0",
+      "sha256": "7ca4f74e06407df5653c06abb48e0723c04f1e0a8bfa6bbea1ba57b8d7a19128",
+      "bytes": 33842
+    },
+    {
+      "file": "page-01000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=1000",
+      "offset": 1000,
+      "rows": 1000,
+      "raw_sha256": "a8223f078b8a685e2d0828a2678bccfb6d7f1c886f00f4ce52cd2e731d937fc9",
+      "sha256": "b67aabc11fb8a5e9f5f131376d82c5962e1caaa6eb1887237b9e4323c3784827",
+      "bytes": 33888
+    },
+    {
+      "file": "page-02000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=2000",
+      "offset": 2000,
+      "rows": 1000,
+      "raw_sha256": "f832f3a1435b1ea1100ff11732f75cc69dc7ebb4e138c31fb6be7609b6fb458d",
+      "sha256": "187ba9004fb46bd18fa34de65d2374d5a85414ee72aa90bac26ecddd73765b7c",
+      "bytes": 33557
+    },
+    {
+      "file": "page-03000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=3000",
+      "offset": 3000,
+      "rows": 1000,
+      "raw_sha256": "62d9b60f223b0bfc7c5cd334bf73d773d45038ffb3e8d4d0ab070cc61bec1d20",
+      "sha256": "8a21770d1a8ae70b6a027602665bdc9539e0df223e94e4a9ff680ef328851ca5",
+      "bytes": 33494
+    },
+    {
+      "file": "page-04000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=4000",
+      "offset": 4000,
+      "rows": 1000,
+      "raw_sha256": "6461b50eb3c18fa9f01290d2fc8e4d5eed7adec97ea36f2453b2da3e962b8383",
+      "sha256": "d4f6e6d3ab0a2791d3cab2f28c2f17a2aa08364bad4e7ee337c055623f61cb87",
+      "bytes": 33707
+    },
+    {
+      "file": "page-05000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=5000",
+      "offset": 5000,
+      "rows": 1000,
+      "raw_sha256": "5e5a3b0f7817c5f0561990be86c7c1392b4ff3013ec5bf88c73adca32634e955",
+      "sha256": "e19acb813425d2d3422fb24a85805415783c327c07ebd1f12e43414b6adfe13f",
+      "bytes": 33272
+    },
+    {
+      "file": "page-06000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=6000",
+      "offset": 6000,
+      "rows": 1000,
+      "raw_sha256": "575783fcd390a071393315c3f81ae95953ceed74cb50a394c5f681a852bd4c57",
+      "sha256": "678c8e98a8f1fc2c7ee60082f564c838f0340bf20dc25b3f1365b1be9b3318e3",
+      "bytes": 33465
+    },
+    {
+      "file": "page-07000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=7000",
+      "offset": 7000,
+      "rows": 1000,
+      "raw_sha256": "0bb6c2eef3b5a90ed064042bf7d451d65a1996abc191fd234b2b8b1bc33bf1af",
+      "sha256": "14043d5ce3d970e1a2d2d2f2067678ed16b71e38092b5a726de87b71345a8fb4",
+      "bytes": 33282
+    },
+    {
+      "file": "page-08000.json.gz",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024&limit=1000&sortby=UTC_DATE&offset=8000",
+      "offset": 8000,
+      "rows": 777,
+      "raw_sha256": "73f204e285feee64bdc86cfbf6682c786c332415422f78573aa96c630ef7e404",
+      "sha256": "b77dbef2642c2d0ba0bb495f4db8e841cc0c84014a444deb35377b7dbf4dd77a",
+      "bytes": 25997
+    }
+  ],
+  "metadata": [
+    {
+      "file": "schema.json",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/schema?f=json",
+      "sha256": "88521eefe8493a20b55ec479114078ad37392d416d8fadb8d7deb835abc401b8",
+      "bytes": 1873
+    },
+    {
+      "file": "collection.json",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly?f=json",
+      "sha256": "4a891a654bcd064c71a1d83ec19eb0838bd483c40b419c14296e98dfb45f5a49",
+      "bytes": 3103
+    },
+    {
+      "file": "station.json",
+      "url": "https://api.weather.gc.ca/collections/climate-stations/items?f=json&CLIMATE_IDENTIFIER=3031094&limit=10",
+      "sha256": "50ad2752fa404db24e3343ab34728efb6e8ef17ce968fb0fbc537b8a8c3d39ec",
+      "bytes": 2029
+    },
+    {
+      "file": "licence.html",
+      "url": "https://eccc-msc.github.io/open-data/licence/readme_en/",
+      "sha256": "b77b61cda7d2b995f39c6b00467cda27d399a7abd83eea100081e37d8b1abbc9",
+      "bytes": 17355
+    }
+  ],
+  "rows": 8777
+}

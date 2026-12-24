@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "reviewed_at": "2026-11-29T23:01:39.034858+00:00",
+  "reviewer": "Independent analytics-engineering peer",
+  "scope": "Source read plus independent gzip/json/datetime decoding of nine original ECCC response pages. No live broker, study database, browser, consumer or producer actions. This JSON is the sole peer write.",
+  "source_manifest_sha256": "0457690fcc48bcb90355eaeb8e91ab9dd13c9d1e1c2cca024a2ff24ede41fd0d",
+  "independent_observation": {
+    "records": 8777,
+    "unique_hourly_utc_slots": 8777,
+    "expected_leap_year_slots": 8784,
+    "null_temperature": 0,
+    "null_temperature_flags": 8777,
+    "all_utc_year_month_day_components_match": true,
+    "missing_utc_hours": [
+      "2024-02-21T19:00:00Z",
+      "2024-02-21T20:00:00Z",
+      "2024-02-21T21:00:00Z",
+      "2024-02-21T22:00:00Z",
+      "2024-09-27T04:00:00Z",
+      "2024-10-30T03:00:00Z",
+      "2024-12-28T14:00:00Z"
+    ]
+  },
+  "source_interpretation": {
+    "schema_primary_instant": "LOCAL_DATE, not UTC_DATE",
+    "utc_contract": "UTC_DATE interpreted as UTC from the explicit publisher field name; its source string omits Z. UTC_YEAR plus component/range checks avoids generic datetime filtering against LOCAL_DATE.",
+    "independent_july_api_probe": {
+      "UTC_DATE": "2024-07-01T00:00:00",
+      "LOCAL_DATE": "2024-06-30 17:00:00"
+    },
+    "local_time": "Historic hourly source records use local standard time; no daylight-saving conversion was inferred from LOCAL_DATE.",
+    "completeness_limit": "Unique ordered IDs, counts and frozen hashes establish retained acquisition completeness; no demonstrated publisher atomic snapshot token."
+  },
+  "resolved_finding": {
+    "issue": "Default JSON float decoding could erase a long TEMP fractional tail before exact-tenths validation.",
+    "fix": "decode_page validates original numeric lexemes with Decimal before normal float decoding and canonical feature hashing.",
+    "verification": "Read final decode_page and positive/negative long-fraction regression; current source values unchanged. The full owner suite was not independently rerun."
+  },
+  "reviewed_source_sha256": {
+    "foundry/source.py": "02ae88a7157815be196b234f1adfcbe34d185b09f8cf2ad6121c8a91c26439ce",
+    "scripts/acquire.py": "43b486cd41e0be9d14e68d1e6972c93899c9c8fb79a77032bc32a44d9e441afc",
+    "tests/test_source.py": "e15bc6a55c9e7222b28cc58a526ca08bd84159e3f7eb4729320e669a26081ddd"
+  },
+  "remaining_material_findings": []
+}

@@ -1,0 +1,78 @@
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.certificates = null
+	ssl.truststore.location = null
+	ssl.truststore.password = null
+	ssl.truststore.type = JKS
+	telemetry.max.bytes = 1048576
+	transaction.abort.timed.out.transaction.cleanup.interval.ms = 10000
+	transaction.max.timeout.ms = 900000
+	transaction.partition.verification.enable = true
+	transaction.remove.expired.transaction.cleanup.interval.ms = 3600000
+	transaction.state.log.load.buffer.size = 5242880
+	transaction.state.log.min.isr = 1
+	transaction.state.log.num.partitions = 50
+	transaction.state.log.replication.factor = 1
+	transaction.state.log.segment.bytes = 104857600
+	transaction.two.phase.commit.enable = false
+	transactional.id.expiration.ms = 604800000
+	unclean.leader.election.enable = false
+	unclean.leader.election.interval.ms = 300000
+	unstable.api.versions.enable = false
+	unstable.feature.versions.enable = false
+ (org.apache.kafka.common.config.AbstractConfig)
+[2026-11-29 23:39:55,110] INFO [BrokerServer id=1] Waiting for the broker to be unfenced (kafka.server.BrokerServer)
+[2026-11-29 23:39:55,136] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(__consumer_offsets-0, wf-06cb63720fc547c6b06a58a2bceffc1c-0, wf-06cb63720fc547c6b06a58a2bceffc1c-1, wf-06cb63720fc547c6b06a58a2bceffc1c-late-0) (kafka.server.ReplicaFetcherManager)
+[2026-11-29 23:39:55,137] INFO [BrokerLifecycleManager id=1] The broker has been unfenced. Transitioning from RECOVERY to RUNNING. (kafka.server.BrokerLifecycleManager)
+[2026-11-29 23:39:55,137] INFO [BrokerServer id=1] Finished waiting for the broker to be unfenced (kafka.server.BrokerServer)
+[2026-11-29 23:39:55,137] INFO authorizerStart completed for endpoint PLAINTEXT. Endpoint is now READY. (org.apache.kafka.server.network.EndpointReadyFutures)
+[2026-11-29 23:39:55,137] INFO [SocketServer listenerType=BROKER, nodeId=1] Enabling request processing. (kafka.network.SocketServer)
+[2026-11-29 23:39:55,137] INFO Awaiting socket connections on 0.0.0.0:9092. (kafka.network.DataPlaneAcceptor)
+[2026-11-29 23:39:55,137] INFO [BrokerServer id=1] Waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)
+[2026-11-29 23:39:55,137] INFO [BrokerServer id=1] Finished waiting for all of the authorizer futures to be completed (kafka.server.BrokerServer)
+[2026-11-29 23:39:55,137] INFO [BrokerServer id=1] Waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)
+[2026-11-29 23:39:55,137] INFO [BrokerServer id=1] Finished waiting for all of the SocketServer Acceptors to be started (kafka.server.BrokerServer)
+[2026-11-29 23:39:55,137] INFO [BrokerServer id=1] Transition from STARTING to STARTED (kafka.server.BrokerServer)
+[2026-11-29 23:39:55,137] INFO Kafka version: 4.2.2 (org.apache.kafka.common.utils.AppInfoParser)
+[2026-11-29 23:39:55,137] INFO Kafka commitId: c5e942859576203e (org.apache.kafka.common.utils.AppInfoParser)
+[2026-11-29 23:39:55,137] INFO Kafka startTimeMs: 1795995595137 (org.apache.kafka.common.utils.AppInfoParser)
+[2026-11-29 23:39:55,137] INFO [KafkaRaftServer nodeId=1] Kafka Server started (kafka.server.KafkaRaftServer)
+[2026-11-29 23:39:55,138] INFO [GroupCoordinator id=1] Scheduling loading of metadata from __consumer_offsets-0 with epoch 2 (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)
+[2026-11-29 23:39:55,140] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] Loaded classic group wf-checkpoint-06cb63720fc547c6b06a58a2bceffc1c with 0 members. (org.apache.kafka.coordinator.group.GroupMetadataManager)
+[2026-11-29 23:39:55,140] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-0 with epoch 2 in 2ms where 0ms was spent in the scheduler. Loaded 4 records which total to 618 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)
+[2026-11-29 23:40:19,977] INFO [ReplicaFetcherManager on broker 1] Removed fetcher for partitions Set(wf-8b2dddfa11c54216882cb0bfcc23ae05-0, wf-8b2dddfa11c54216882cb0bfcc23ae05-late-0, wf-8b2dddfa11c54216882cb0bfcc23ae05-1) (kafka.server.ReplicaFetcherManager)
+[2026-11-29 23:40:19,978] INFO [LogLoader partition=wf-8b2dddfa11c54216882cb0bfcc23ae05-0, dir=/tmp/window-foundry-data] Loading producer state till offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog)
+[2026-11-29 23:40:19,978] INFO Created log for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-0 in /tmp/window-foundry-data/wf-8b2dddfa11c54216882cb0bfcc23ae05-0 with properties {cleanup.policy=delete, max.message.bytes=16384, retention.bytes=-1, retention.ms=-1, segment.bytes=16777216} (kafka.log.LogManager)
+[2026-11-29 23:40:19,978] INFO [Partition wf-8b2dddfa11c54216882cb0bfcc23ae05-0 broker=1] No checkpointed highwatermark is found for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-0 (kafka.cluster.Partition)
+[2026-11-29 23:40:19,978] INFO [Partition wf-8b2dddfa11c54216882cb0bfcc23ae05-0 broker=1] Log loaded for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-0 with initial high watermark 0 (kafka.cluster.Partition)
+[2026-11-29 23:40:19,979] INFO [LogLoader partition=wf-8b2dddfa11c54216882cb0bfcc23ae05-late-0, dir=/tmp/window-foundry-data] Loading producer state till offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog)
+[2026-11-29 23:40:19,979] INFO Created log for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-late-0 in /tmp/window-foundry-data/wf-8b2dddfa11c54216882cb0bfcc23ae05-late-0 with properties {cleanup.policy=delete, max.message.bytes=16384, retention.bytes=-1, retention.ms=-1, segment.bytes=16777216} (kafka.log.LogManager)
+[2026-11-29 23:40:19,979] INFO [Partition wf-8b2dddfa11c54216882cb0bfcc23ae05-late-0 broker=1] No checkpointed highwatermark is found for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-late-0 (kafka.cluster.Partition)
+[2026-11-29 23:40:19,979] INFO [Partition wf-8b2dddfa11c54216882cb0bfcc23ae05-late-0 broker=1] Log loaded for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-late-0 with initial high watermark 0 (kafka.cluster.Partition)
+[2026-11-29 23:40:19,980] INFO [LogLoader partition=wf-8b2dddfa11c54216882cb0bfcc23ae05-1, dir=/tmp/window-foundry-data] Loading producer state till offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog)
+[2026-11-29 23:40:19,981] INFO Created log for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-1 in /tmp/window-foundry-data/wf-8b2dddfa11c54216882cb0bfcc23ae05-1 with properties {cleanup.policy=delete, max.message.bytes=16384, retention.bytes=-1, retention.ms=-1, segment.bytes=16777216} (kafka.log.LogManager)
+[2026-11-29 23:40:19,981] INFO [Partition wf-8b2dddfa11c54216882cb0bfcc23ae05-1 broker=1] No checkpointed highwatermark is found for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-1 (kafka.cluster.Partition)
+[2026-11-29 23:40:19,981] INFO [Partition wf-8b2dddfa11c54216882cb0bfcc23ae05-1 broker=1] Log loaded for partition wf-8b2dddfa11c54216882cb0bfcc23ae05-1 with initial high watermark 0 (kafka.cluster.Partition)
+[2026-11-29 23:40:19,981] INFO [DynamicConfigPublisher broker id=1] Updating topic wf-8b2dddfa11c54216882cb0bfcc23ae05-late with new configuration : cleanup.policy -> delete,max.message.bytes -> 16384,segment.bytes -> 16777216,retention.ms -> -1,retention.bytes -> -1 (kafka.server.metadata.DynamicConfigPublisher)
+[2026-11-29 23:40:19,981] INFO [DynamicConfigPublisher broker id=1] Updating topic wf-8b2dddfa11c54216882cb0bfcc23ae05 with new configuration : cleanup.policy -> delete,max.message.bytes -> 16384,segment.bytes -> 16777216,retention.ms -> -1,retention.bytes -> -1 (kafka.server.metadata.DynamicConfigPublisher)
+[2026-11-29 23:40:26,904] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId wf-checkpoint-8b2dddfa11c54216882cb0bfcc23ae05] Creating a simple consumer group via manual offset commit. (org.apache.kafka.coordinator.group.OffsetMetadataManager)
+
+{
+  "name": "window-foundry-kafka",
+  "id": "efeb1e83f8a1a5d71a057176500fa218474b5b90476d89cf8f69dd868e845192",
+  "image": "sha256:19ca17894f05e8e530f3fafc2255cad1f1f91f625e8085bb7497c9e85ecd760a",
+  "running": true,
+  "oom_killed": false,
+  "memory_limit_bytes": 805306368,
+  "cpu_limit": 1.0,
+  "ports": {
+    "9092/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "19110"
+      }
+    ]
+  }
+}
