@@ -13,6 +13,14 @@ from .runtime import Controller
 from .source import ROOT
 
 
+# The wet paint page is one file with its fonts, data and code inside.
+ONE_FILE = (
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+    "font-src data:; frame-ancestors 'none'; base-uri 'none'"
+)
+mimetypes.add_type("font/woff2", ".woff2")
+
+
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     block_on_close = False
@@ -62,7 +70,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+            ONE_FILE
+            if getattr(self, "whole_page", False)
+            else "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         )
         if filename:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
@@ -118,11 +128,13 @@ class Handler(BaseHTTPRequestHandler):
                     "/": ROOT / "web/index.html",
                     "/app.js": ROOT / "web/app.js",
                     "/style.css": ROOT / "web/style.css",
-                    "/fonts/literata.ttf": ROOT / "web/fonts/literata.ttf",
-                    "/fonts/inconsolata.ttf": ROOT / "web/fonts/inconsolata.ttf",
+                    "/fonts/WetPaint.woff2": ROOT / "web/fonts/WetPaint.woff2",
+                    "/fonts/Rubik.woff2": ROOT / "web/fonts/Rubik.woff2",
+                    "/wet/": ROOT / "wet/index.html",
                 }
                 if path in static:
                     file = static[path]
+                    self.whole_page = path == "/wet/"
                     kind = mimetypes.guess_type(str(file))[0] or "application/octet-stream"
                     return self.send(200, file.read_bytes(), kind)
                 if path == "/api/studies":

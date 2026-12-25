@@ -1,24 +1,27 @@
-# Window Foundry
+# Wet paint
 
-A broker-backed event-time workbench for **8,777 real ECCC hourly observations** from Calgary in 2024. Inspect readings, choose a window policy, replay authored delivery delays through a local Kafka broker, and follow the watermark, durable checkpoints, late outputs, and crash recovery.
+The newest part of a chart is often unfinished. Germany counted COVID hospital stays day by day, but reports kept coming in for weeks. On 492 of the 608 days when cases were rising, the chart said they were falling.
 
-![A week of Calgary air temperature replayed through Kafka, with late and expired readings marked](docs/screenshots/readme-hero.png)
+![Orange bars grow over a pale blue wall. The newest ones droop, while dashed lines show they really kept climbing](docs/images/paint.webp)
 
-<sub>[Full screen](docs/screenshots/replay.jpg)</sub>
+**Try it:** download [`wet/index.html`](wet/index.html) and open it. It’s one file and works offline.
 
-The main view is a weekly temperature trace with an annual overview. A window ledger and partition offsets sit beside the actual processing controls. **Literata** and **Inconsolata** are bundled locally under the SIL Open Font License.
+Move through three years and see what the chart showed each day, next to where it ended up. In autumn 2021 it said “going down” for 52 days straight while the weekly total went from 2,555 to 10,561.
 
-Data Source: Environment and Climate Change Canada. Weather observations are real; delivery delays, duplicates, malformed messages, and failures are controlled project fixtures. This is historical replay, not live weather delivery.
+There are two ways out, and you can try both:
 
-## Run locally
+- **Guess the finish.** See how much recent numbers grew after they were first printed, and assume today’s will do the same. The chart is then wrong on 37 of those days instead of 492.
+- **Wait.** Ignore the newest week and the chart is right 91% of the time, but you’re a week behind.
 
-Requirements: Python 3.13, Docker with Linux containers, and a modern browser. Node 22 is used for frontend checks. No credentials, paid service, or cloud deployment is required.
+## Late weather
 
-```sh
-python -m venv .runtime/venv
-```
+Computers that add up live data have the same problem: when is a total finished? This half handles it with Kafka, the tool a lot of companies use for live data. It replays a year of real Calgary weather with some readings arriving late, twice or broken.
 
-Activate with `.runtime\venv\Scripts\Activate.ps1` on PowerShell, or `source .runtime/venv/bin/activate` on Linux/macOS, then:
+![A week of Calgary temperatures, with controls for replaying it](docs/images/weather.webp)
+
+You choose how long to wait and how late is too late, then watch the totals close. Pull the plug halfway and it carries on from where it was.
+
+You need Python 3.13 and Docker:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -26,72 +29,32 @@ python scripts/broker.py start
 python -m foundry.server --workspace .runtime/demo --port 8910
 ```
 
-Open **http://127.0.0.1:8910**. Create a study, publish the finite replay, then choose **Read 240** or **Read to end**. Inspect windows, late records, physical receipts, and quarantine. The source drawer exposes seven missing UTC hours and original metadata. Export the complete study as JSON.
+Open http://127.0.0.1:8910. When you’re done, `python scripts/broker.py stop` shuts Kafka down.
 
-Optional: before starting the server, `python scripts/seed_demo.py --workspace .runtime/demo-final` creates a completed late-arrival study and a separate 240-record checkpoint study using the actual broker. Start the server with that workspace afterward. The seed refuses to replace existing state.
-
-Stop the server with Ctrl+C. `python scripts/broker.py stop` stops only the named project broker and retains its volume. It has a **768 MiB hard container memory limit, one CPU, and a loopback-only listener**. Its pinned Apache Kafka native image is experimental and intended for local development. See the [runbook](docs/RUNBOOK.md).
-
-## Implemented workflow
-
-- Two real Kafka input partitions, explicit direct-assignment consumers, and a separate late-event topic.
-- Exact integer temperature aggregates with explicit null and flag semantics.
-- Minimum-of-partitions watermark; idle partitions hold progress, validated finite ends close them.
-- One SQLite transaction for receipt, source deduplication, aggregate, late-output outbox, and next offset.
-- At-least-once publication with duplicate detection, topic identity binding, and generation-fenced workers.
-- Actual worker process pause/kill/resume, retained checkpoints, and offset-zero replay.
-- Completion drains captured physical high offsets, including retry duplicates after logical end markers.
-- An independent verifier reconstructs the plan and every receipt directly from frozen ECCC pages.
-
-This is a bounded local processor, not Flink, multi-broker high availability, or an exactly-once Kafka delivery claim. [Architecture and limits](docs/ARCHITECTURE.md) describe the transaction boundary.
-
-## Evidence
-
-The [retained qualification](docs/validation/qualification/qualification.json) exercises real broker traffic and owned process failures. Its recovered run has **9,110 physical input receipts**, **8,777 unique source observations**, **409 accepted late observations**, and **111 expired observations**. The late topic has **620 physical records for 520 unique effects** after injected acknowledgement loss. Re-reading all input offsets changes no database effects. These counts describe that retained interleaving, not every execution.
-
-An ordered control processes all 8,777 observations on time. Independent reduction verifies partial transaction-recovery snapshots and both complete runs. [Validation details](docs/VALIDATION.md) distinguish actual execution from fixture tests.
-
-A separate [actual browser walkthrough](docs/validation/browser-session.json) created a stress study, published 8,996 records, read a partial checkpoint, killed its active worker, resumed, and downloaded the completed study. Its [unaltered native download, gzip compressed](docs/validation/browser-study.json.gz) and [independent oracle](docs/validation/browser-oracle.json) reconcile all 8,777 observations, 1,464 windows, exact checkpoints `[4446, 4550]`, and a separate readback of all 527 late-topic records. These browser counts differ from the deliberate ACK-loss qualification above because that drill creates additional physical retries.
-
-![Actual killed-worker state with retained local offsets and lagging Kafka group commits](docs/screenshots/recovery.jpg)
-
-```sh
-python -m unittest discover -s tests -v
-npm run check
-npm test
-python scripts/verify.py docs/validation/qualification/recovered-stress.json.gz --side docs/validation/qualification/recovered-stress-late-topic.json.gz
-```
-
-For a fresh broker failure drill, use new directories:
-
-```sh
-python scripts/qualify.py --workspace .runtime/my-drill --output .runtime/my-evidence --broker-restart
-```
-
-This deliberately stops and restarts **only** `window-foundry-kafka`; do not run it while another Window Foundry study is active. CI runs temporary tests on Windows and Linux and real-broker recovery on Linux.
-
-Hosted [run 46324462581](https://github.com/Michaelhoang8/window-foundry/actions/runs/46324462581) passed all three jobs at commit `c41ac205d4d012e603ed39553b372edda7a4eadf`, including the full Ubuntu broker/process drill. Its [retained exports, original oracle reports and independent re-verification](docs/validation/ci/run.json) reproduce the local recovery result against the same source and processing identities. Broker startup now waits for actual protocol metadata; Docker's running flag alone is insufficient.
-
-## Context
-
-[Data provenance](docs/DATA.md)
-
-The original Python/SQLite application and tests remain under [legacy/](legacy/README.md). Run it separately from that directory with `python run.py --port 8000`; it uses fictional manually entered events and no Kafka. Historical legacy screenshots describe that implementation only.
-
-Project code is MIT licensed. ECCC data, fonts, and dependencies retain their own terms: [THIRD_PARTY.md](THIRD_PARTY.md).
+- **Nothing is counted twice,** even when Kafka delivers it twice.
+- **Nothing is lost in a crash.** A reading, its total and the place it’s up to are saved together or not at all.
+- **Broken messages are set aside** with the reason, not dropped.
+- **A separate program checks every total** by working it out again from the original weather files.
 
 <details>
-<summary>Actual workflow screenshots</summary>
+<summary><b>Good to know</b></summary>
 
-All ten captures show the running Kafka-backed application. The [screenshot manifest](docs/screenshots/manifest.json) retains exact bytes, dimensions, meanings, and UI source hashes. Historical legacy screenshots remain separately labeled in the legacy documentation.
-
-![Immutable replay settings](docs/screenshots/settings.jpg)
-![Paused after a partial input read](docs/screenshots/checkpoint.jpg)
-![Original ECCC source selection and seven absent UTC hours](docs/screenshots/source.jpg)
-![Exact integer window aggregate and closing boundary](docs/screenshots/window-detail.jpg)
-![Accepted late and expired observations](docs/screenshots/late-records.jpg)
-![Actual physical broker receipts](docs/screenshots/broker-receipts.jpg)
-![Three explicitly authored malformed messages in quarantine](docs/screenshots/quarantine.jpg)
-![Mobile source trace and controls](docs/screenshots/mobile.jpg)
+- Every bar in the chart is a week’s total. “Rising” means higher than the week before.
+- A day in the chart is when an infection was registered. The hospital stay is added later, sometimes because it started later.
+- The hospital reports are real, and so are their delays. The weather is real too, but its delays are made up.
+- Kafka runs as a single copy on your own computer. It isn’t set up to survive losing a machine.
+- More: [how it’s built](docs/ARCHITECTURE.md), [how to run it](docs/RUNBOOK.md), [where the data comes from](docs/DATA.md), [how it was tested](docs/VALIDATION.md), [the first version](legacy/README.md).
 
 </details>
+
+## Checking it
+
+```sh
+python -m unittest discover -s tests
+npm test
+node --test wet/late.test.js
+```
+
+The chart’s numbers are worked out twice, once by the page and once by a Python test that starts from the raw reports. Another test scrambles the future and checks that the guess doesn’t change.
+
+Code: [MIT](LICENSE). Hospital reports: Robert Koch Institute, CC BY 4.0, by way of the Karlsruhe Institute of Technology. Weather: Environment and Climate Change Canada. Fonts: Rubik and Rubik Wet Paint, under the SIL Open Font License. [Details](THIRD_PARTY.md).

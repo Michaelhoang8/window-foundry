@@ -98,7 +98,7 @@ async function refreshList() {
       node("option", JSON.parse(row.config).name, { value: row.id }),
     ),
   );
-  if (!studies.length) select.append(node("option", "No studies yet"));
+  if (!studies.length) select.append(node("option", "None yet"));
   if (study) select.value = study;
   if (!study && studies.length && revision === selectionRevision)
     await selectStudy(studies[0].id);
@@ -124,7 +124,7 @@ async function refreshStudy() {
   snapshot = value;
   if (noticeIsProgress) {
     if (value.worker)
-      notice(`${value.worker.mode} worker · PID ${value.worker.pid}`, true);
+      notice(`Working: ${value.worker.mode}`, true);
     else notice(value.study.error || `Replay ${value.study.state}.`);
   }
   render();
@@ -139,7 +139,7 @@ async function worker(mode, limit = 0, rewind = false) {
       rewind,
     });
     if (id !== study) return;
-    notice(`${mode} worker · PID ${result.pid}`, true);
+    notice(`Working: ${mode}`, true);
     await refreshStudy();
   } catch (error) {
     if (id === study) notice(error.message);
@@ -149,15 +149,15 @@ async function worker(mode, limit = 0, rewind = false) {
 function render() {
   const current = snapshot?.study;
   const config = current?.config;
-  $("#state").textContent = current?.state || "No replay selected";
+  $("#state").textContent = current?.state || "Start with a new replay";
   $("#configuration").textContent = config
-    ? `${config.window_hours} h windows / ${config.lateness_hours} h grace / ${config.disorder_hours} h watermark delay`
+    ? `Adds up every ${config.window_hours} h, accepts late ones for ${config.lateness_hours} h, waits ${config.disorder_hours} h`
     : "8,777 source observations available";
   const exported = $("#export");
   exported.hidden = !study;
   if (study) {
     exported.href = `/api/studies/${study}/export`;
-    exported.download = `window-foundry-${study}.json`;
+    exported.download = `late-weather-${study}.json`;
   }
   const busy = !!snapshot?.worker;
   const published =
@@ -165,16 +165,16 @@ function render() {
     snapshot.publication.acknowledged === snapshot.publication.planned;
   $("#publish").disabled = !snapshot || busy || published;
   $("#publish").textContent = published
-    ? "Published to Kafka"
-    : "Publish to Kafka";
+    ? "Sent to Kafka"
+    : "Send to Kafka";
   $("#step").disabled = !published || busy || current?.state === "completed";
   $("#resume").disabled = !published || busy || current?.state === "completed";
   $("#rewind").disabled = !published || busy;
   $("#pause").disabled = !busy || snapshot.worker.study !== study;
   $("#kill").disabled = !busy || snapshot.worker.study !== study;
   $("#worker").textContent = busy
-    ? `${snapshot.worker.mode} · PID ${snapshot.worker.pid}`
-    : current?.error || "No worker running";
+    ? `Working: ${snapshot.worker.mode}`
+    : current?.error || "Nothing running";
   const watermark = current?.watermark ?? YEAR;
   $("#watermark").replaceChildren(
     node("span", time(watermark).slice(0, 10), { class: "watermark-date" }),
@@ -184,8 +184,8 @@ function render() {
   $("#watermark-note").textContent = snapshot?.partitions.every(
     (part) => part.closed,
   )
-    ? "Both finite replay partitions ended. All windows are final."
-    : "The least-advanced open partition holds the shared clock. No idle timeout.";
+    ? "Both lines have finished. Every window is final."
+    : "The slower of the two lines sets the clock.";
   const partitions = $("#partitions");
   partitions.replaceChildren();
   for (const part of snapshot?.partitions || [
@@ -195,7 +195,7 @@ function render() {
     const item = node("div", null, { class: "partition" });
     const heading = node("div", null, { class: "partition-title" });
     heading.append(
-      node("strong", `Partition ${part.partition}`),
+      node("strong", `Line ${part.partition + 1}`),
       node(
         "span",
         part.closed ? "ENDED" : part.max_event ? "OPEN" : "WAITING",
@@ -205,28 +205,28 @@ function render() {
     item.append(
       heading,
       pairs([
-        ["Next offset", number(part.next_offset)],
+        ["Up to", number(part.next_offset)],
         [
-          "Captured high",
+          "Out of",
           part.captured_high == null ? "—" : number(part.captured_high),
         ],
         [
-          "Broker commit",
+          "Kafka thinks",
           part.broker_commit == null ? "—" : number(part.broker_commit),
         ],
-        ["Max event UTC", part.max_event ? time(part.max_event, false) : "—"],
+        ["Newest reading", part.max_event ? time(part.max_event, false) : "—"],
       ]),
     );
     partitions.append(item);
   }
   $("#publish-progress").textContent = snapshot
-    ? `${number(snapshot.publication.acknowledged)} / ${number(snapshot.publication.planned)} input records acknowledged`
-    : "No records published";
+    ? `${number(snapshot.publication.acknowledged)} / ${number(snapshot.publication.planned)} sent`
+    : "Nothing sent yet";
   $("#publication").max = snapshot?.publication.planned || 1;
   $("#publication").value = snapshot?.publication.acknowledged || 0;
   $("#output-progress").textContent = snapshot
-    ? `Late topic: ${number(snapshot.late_output.acknowledged)} / ${number(snapshot.late_output.planned)} acknowledged`
-    : "Late topic: no records";
+    ? `Late records passed on: ${number(snapshot.late_output.acknowledged)} / ${number(snapshot.late_output.planned)}`
+    : "No late records yet";
   renderChart();
   renderLedger();
 }
@@ -300,7 +300,7 @@ function renderChart() {
         y: top,
         width: x(boundary) - left,
         height: bottom - top,
-        fill: "#86b9de08",
+        fill: "#2473c914",
       }),
     );
   }
@@ -320,12 +320,12 @@ function renderChart() {
     const receipt = map.get(row.id);
     const color =
       receipt?.disposition === "expired"
-        ? "#f48673"
+        ? "#8b1d6b"
         : receipt?.disposition === "late"
-          ? "#f2bd76"
+          ? "#f2541b"
           : receipt
-            ? "#8ce5ce"
-            : "#617986";
+            ? "#1d2a44"
+            : "#9fb6cc";
     chart.append(
       svg("circle", {
         cx: x(row.time),
@@ -334,7 +334,7 @@ function renderChart() {
           receipt?.disposition === "expired" || receipt?.disposition === "late"
             ? 3
             : 1.6,
-        fill: receipt?.disposition === "expired" ? "#0b171e" : color,
+        fill: receipt?.disposition === "expired" ? "#ffffff" : color,
         stroke: color,
         "stroke-width": 1.2,
       }),
@@ -349,7 +349,7 @@ function renderChart() {
           y: top,
           width: Math.max(2, (right - left) / 168),
           height: bottom - top,
-          fill: "#f2bd761c",
+          fill: "#f2541b1c",
         }),
       );
   }
@@ -369,7 +369,7 @@ function renderChart() {
         {
           x: Math.min(right - 90, x(watermark) + 5),
           y: top + 2,
-          fill: "#86b9de",
+          fill: "#2473c9",
         },
         "WATERMARK",
       ),
@@ -391,7 +391,7 @@ function renderChart() {
         cx: x(selectedTime),
         cy: y(selected.temperature),
         r: 4,
-        fill: "#e8eeed",
+        fill: "#1d2a44",
       }),
     );
   chart.append(
@@ -411,16 +411,16 @@ function renderChart() {
       "strong",
       selected
         ? `${temperature(selected.temperature)} °C`
-        : "No publisher record",
+        : "No reading",
     ),
-    document.createTextNode(` · ${time(selectedTime)}`),
+    document.createTextNode(`, ${time(selectedTime)}`),
   );
   reading.append(
     node(
       "small",
       selected
-        ? `${decision || "Not processed"} · ${selected.id}${selected.flag ? " · flag " + selected.flag : ""}`
-        : "Missing hourly slot; no value has been imputed.",
+        ? `${decision || "Not read yet"}, record ${selected.id}${selected.flag ? ", flag " + selected.flag : ""}`
+        : "This hour is missing from the record.",
     ),
   );
   $("#chart-title").textContent = new Date(week * 1000).toLocaleDateString(
@@ -535,22 +535,22 @@ function renderLedger() {
   $("#all-dates").hidden = view !== "windows" && view !== "late";
   $("#all-dates").textContent = allDates ? "Selected week" : "All dates";
   const titles = {
-    windows: "Window ledger",
+    windows: "Windows",
     late: "Late & expired observations",
-    receipts: "Broker receipts",
+    receipts: "Everything read",
     quarantine: "Quarantine",
-    history: "Process history",
+    history: "What happened",
   };
   $("#ledger-title").textContent = titles[view];
   if (!snapshot) {
     target.append(
       node(
         "p",
-        "Create a replay, publish its records, then read a checkpointed batch.",
+        "Make a replay, send it, then read some of it.",
         { class: "empty" },
       ),
     );
-    $("#ledger-count").textContent = "No study selected";
+    $("#ledger-count").textContent = "No replay yet";
     $("#page-label").textContent = "";
     return;
   }
@@ -580,11 +580,11 @@ function renderLedger() {
   $("#page-back").disabled = page === 0;
   $("#page-next").disabled = page + 1 === pages;
   $("#ledger-count").textContent =
-    `${number(total)} ${view === "receipts" ? "most recent records" : "records"}${!allDates && ["windows", "late"].includes(view) ? " · selected week" : ""}`;
+    `${number(total)} ${view === "receipts" ? "most recent records" : "records"}${!allDates && ["windows", "late"].includes(view) ? ", this week" : ""}`;
   if (view === "receipts") {
     const button = node(
       "button",
-      `Quarantine (${snapshot.quarantine.length})`,
+      `Set aside (${snapshot.quarantine.length})`,
       { class: "quiet" },
     );
     button.addEventListener("click", () => {
@@ -596,7 +596,7 @@ function renderLedger() {
   }
   if (!rows.length) {
     target.append(
-      node("p", "No records in this selection.", { class: "empty" }),
+      node("p", "Nothing here.", { class: "empty" }),
     );
     return;
   }
@@ -629,7 +629,7 @@ function renderLedger() {
   else if (view === "late")
     target.append(
       table(
-        ["Event UTC", "°C", "Arrival watermark UTC", "Disposition"],
+        ["Event UTC", "°C", "Clock when it came", "What we did"],
         rows,
         (row) =>
           cells(
@@ -660,7 +660,7 @@ function renderLedger() {
       table(
         [
           "Partition / offset",
-          "Source event UTC",
+          "Reading from",
           "Disposition",
           "Watermark UTC",
         ],
@@ -675,18 +675,18 @@ function renderLedger() {
             ],
             () => {
               const content = modal(
-                `Partition ${row.partition} · offset ${row.offset}`,
+                `Line ${row.partition + 1}, number ${row.offset}`,
               );
               content.append(
                 pairs([
                   ["Disposition", row.disposition],
                   ["Reason", row.reason || "—"],
                   ["Source ID", row.source_id || "—"],
-                  ["Delivery key", row.delivery ?? "—"],
-                  ["Before watermark", time(row.watermark)],
-                  ["After watermark", time(row.after_watermark)],
+                  ["Delivery", row.delivery ?? "—"],
+                  ["Clock before", time(row.watermark)],
+                  ["Clock after", time(row.after_watermark)],
                 ]),
-                rawDetails(row, "Durable receipt"),
+                rawDetails(row, "As saved"),
               );
             },
           ),
@@ -700,9 +700,9 @@ function showWindow(row) {
   content.append(
     pairs([
       ["State", row.state],
-      ["Accepted observations", row.count],
+      ["Readings", row.count],
       ["Valid temperatures", row.valid],
-      ["Exact sum / tenths °C", row.total],
+      ["Sum, in tenths of a °C", row.total],
       [
         "Mean °C",
         row.valid
@@ -713,18 +713,18 @@ function showWindow(row) {
         "Minimum / maximum °C",
         `${temperature(row.minimum)} / ${temperature(row.maximum)}`,
       ],
-      ["Accepted late", row.late],
-      ["Finalization boundary", time(row.final_at)],
+      ["Came late", row.late],
+      ["Final at", time(row.final_at)],
     ]),
   );
-  const button = node("button", "Inspect this interval");
+  const button = node("button", "Show on the chart");
   button.addEventListener("click", () => {
     $("#detail-dialog").close();
     selectedTime = row.start;
     setWeek(Math.floor(row.start / DAY) * DAY - 2 * DAY);
     window.scrollTo({ top: 100, behavior: "instant" });
   });
-  content.append(button, rawDetails(row, "Exact window record"));
+  content.append(button, rawDetails(row, "As saved"));
 }
 async function showObservation(id, receipt = null) {
   const content = modal(id),
@@ -735,8 +735,8 @@ async function showObservation(id, receipt = null) {
       ["Event UTC", time(value.time)],
       ["Publisher LOCAL_DATE", value.local],
       ["Temperature °C", temperature(value.temperature)],
-      ["Source temperature flag", value.flag ?? "null"],
-      ["Disposition", receipt?.disposition || "Not processed"],
+      ["Flag from the weather office", value.flag ?? "null"],
+      ["What we did", receipt?.disposition || "Not processed"],
     ]),
   );
   try {
@@ -756,13 +756,13 @@ function showSource() {
     pairs([
       ["Station", "CALGARY INT’L CS / 3031094"],
       ["Selection", "UTC_YEAR = 2024"],
-      ["Retained source records", number(quality.records)],
-      ["Expected hourly slots", number(quality.expected_hourly_slots)],
+      ["Readings", number(quality.records)],
+      ["Hours in the year", number(quality.expected_hourly_slots)],
       [
         "Missing / duplicate hours",
         `${quality.missing_hours.length} / ${quality.duplicate_hours}`,
       ],
-      ["Null temperatures in this snapshot", quality.null_temperature],
+      ["Blank temperatures", quality.null_temperature],
       ["Snapshot SHA-256", quality.source_sha256],
     ]),
   );
@@ -773,7 +773,7 @@ function showSource() {
       { class: "source-warning" },
     ),
     node("p", quality.snapshot_limit, { class: "secondary" }),
-    node("h3", "Missing source hours · no zero filling"),
+    node("h3", "Missing hours"),
   );
   const list = node("ul", null, { class: "gap-list" });
   for (const gap of quality.missing_hours)
@@ -787,7 +787,7 @@ function showSource() {
   content.append(
     node("p", source.manifest.attribution),
     license,
-    rawDetails(source, "Acquisition manifest and station metadata"),
+    rawDetails(source, "Where it came from"),
   );
 }
 
@@ -842,8 +842,8 @@ for (const action of ["pause", "crash"])
         await api(`/api/studies/${study}/${action}`, {});
         notice(
           action === "crash"
-            ? "Owned worker killed. Committed offsets remain resumable."
-            : "Worker paused at its durable checkpoint.",
+            ? "Pulled. It will carry on from where it was saved."
+            : "Paused.",
         );
         await refreshStudy();
       } catch (error) {
@@ -939,7 +939,7 @@ async function boot() {
     source = provenance;
     $("#source-button").disabled = false;
     $("#source-summary").textContent =
-      `${number(observations.length)} hourly observations / ${source.quality.missing_hours.length} missing slots / UTC_YEAR 2024`;
+      `${number(observations.length)} hourly readings from 2024, ${source.quality.missing_hours.length} hours missing`;
     await refreshList();
     render();
   } catch (error) {

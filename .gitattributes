@@ -2,6 +2,8 @@
 *.jpg binary
 *.png binary
 *.gz binary
-*.ttf binary
+*.woff2 binary
+*.webp binary
+wet/page/*OFL.txt -text -whitespace
 sources/eccc/** -text -whitespace
 web/fonts/*OFL.txt -text -whitespace

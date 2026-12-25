@@ -15,8 +15,6 @@ Selection is `CLIMATE_IDENTIFIER=3031094&UTC_YEAR=2024`, sorted by UTC_DATE, in 
 | 2024-10-30 | 03:00 |
 | 2024-12-28 | 14:00 |
 
-The [independent source review](validation/source-review.json) reads original gzip pages without application imports and reconciles all timestamps, components, values and gaps.
-
 ## Time-field interpretation
 
 The retained [schema](../sources/eccc/schema.json) marks **LOCAL_DATE** as its primary instant. Generic `datetime` filtering must not be assumed to select UTC. UTC_DATE strings omit an offset and have no explicit timezone annotation in that schema. This project interprets the explicitly named UTC field as UTC and validates its components; it does not apply Calgary daylight-saving rules to LOCAL_DATE.
@@ -36,3 +34,7 @@ The weekly chart plots source readings; missing hours break the path. The annual
 The [ECCC Data Services End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/) is captured verbatim in [licence.html](../sources/eccc/licence.html). Its heading says 2.1.1, August 2026; a body paragraph says 2.1. Both are preserved. No government endorsement or logo use is implied.
 
 `python scripts/acquire.py --help` describes acquisition into a new directory; existing snapshots are not overwritten. A changed manifest requires a new study identity. No network access is needed to verify the committed snapshot.
+
+## Hospital reports
+
+`wet/reports.json` is cut from [COVID-19_hospitalizations.csv](https://github.com/KITmetricslab/hospitalization-nowcast-hub/tree/main/data-truth/COVID-19), kept by the hospitalization nowcast hub at the Karlsruhe Institute of Technology. They built it from the daily archive the [Robert Koch Institute](https://github.com/robert-koch-institut/COVID-19-Hospitalisierungen_in_Deutschland) publishes under CC BY 4.0. It covers all of Germany and all ages, 6 April 2021 to 20 December 2024. Each row is a day, followed by how many people were added to it on each later day, for nine weeks. Corrections downward are kept as they are.
